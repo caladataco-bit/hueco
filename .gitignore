@@ -1,0 +1,23 @@
+# Entorno de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secretos: nunca a git
+.env
+
+# Base de datos local y logs
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
+logs/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json

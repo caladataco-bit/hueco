@@ -1,0 +1,88 @@
+# HUECO — contexto del proyecto
+
+> Lee esto antes de tocar nada. Dani (el usuario) escribe en español: responde en español.
+
+## Qué es HUECO
+Proyecto de 1º de IGE en EDEM (IoT Challenge) de Dani, Pablo Jordán, Nicolás Broseta y Antonio Sánchez.
+Presentación final: **14 de diciembre de 2026** (el pitch es en inglés).
+
+- Sensor IoT de bajo coste para plazas de aparcamiento en la calle: detecta si la plaza está libre u
+  ocupada y avisa en tiempo real a los conductores para que no den vueltas buscando sitio.
+- Prototipo: Arduino Uno (es un clon: el puerto puede no llamarse «Arduino»), sensor ultrasónico
+  HC-SR04 y LED verde/rojo, en el suelo dentro de una carcasa tipo bache plano impresa en 3D.
+  Idea: alimentarlo con placa solar.
+- Negocio: se vende a ayuntamientos, empezando por Valencia. Sin cámaras ni obras.
+  ODS 11 (ciudades sostenibles) y 13 (acción climática).
+- Esta web: landing para ayuntamientos, mapa público en vivo («Encuentra hueco», barrio de
+  **Russafa**), panel de administración y modo pitch para el proyector.
+
+## Reglas
+1. `arduino/hueco/hueco.ino` es una entrega de clase: **no se modifica** salvo que Dani lo pida.
+2. **La ocupación la decide el Arduino.** La web usa `OCUPADA` y muestra `DIST_CM` solo como dato.
+   Nunca recalcula libre/ocupada a partir de la distancia.
+3. Pines y umbral salen de la configuración (`.env` → `app/config.py`); no se escriben a fuego en la web.
+4. La web nunca se rompe por falta de placa: sin Arduino entra la placa virtual, siempre
+   etiquetada como «VIRTUAL» / «simulado».
+5. Datos honestos: lo simulado se marca como simulado; los KPIs estimados enseñan su fórmula; la
+   plaza física solo dice «EN DIRECTO» con el handshake OK. No inventar cifras de mercado:
+   usar `[PENDIENTE: …]`.
+6. Secretos solo en `.env` (contraseña del admin hasheada con scrypt). Nunca en el código ni en git.
+7. Código limpio, comentarios en español, sin dependencias innecesarias. Librerías JS y fuentes
+   copiadas en `app/static/vendor/` (sin CDN: tiene que funcionar el día de la presentación).
+8. Trabajo por fases: comprobar que arranca, commit al cerrar cada fase y resumen de 2-3 líneas
+   (qué funciona y cómo probarlo). Lo que no se pueda probar (la placa física) se dice claramente,
+   con pasos exactos para que Dani lo pruebe.
+
+## Protocolo serie (fuente de verdad: el sketch)
+9600 baudios. Comandos de **un carácter, sin salto de línea**. El Arduino no envía nada por su
+cuenta: solo contesta cuando le preguntas.
+
+| Envío | Respuesta |
+|---|---|
+| `0` | `ACK;BOARD=HUECO` (saludo / handshake) |
+| `1` | `DIST_CM:<cm>` (entero; `0` = sin eco) |
+| `2` | `OCUPADA:<0 o 1>` (1 = hay coche) |
+| `\n` o `\r` | nada (el sketch los ignora) |
+| cualquier otro | `ERR Unknown` |
+
+- Contesta en menos de 0,2 s: el sketch lee un carácter por vuelta de `loop()` (~110-150 ms).
+  Hay que **esperar la respuesta antes de mandar el siguiente comando**; nunca dos seguidos.
+- Al abrir el puerto, el Uno se reinicia: esperar ~2 s, vaciar el buffer y mandar `0`.
+  Solo es una placa HUECO si contesta `ACK;BOARD=HUECO`.
+- Lógica del sketch (para entenderla; la web no la replica): lectura válida si `0 < d < 300`;
+  ocupada si `d < 40`; sin eco, sigue ocupada si la última lectura válida era `< 15` cm.
+- Pines del montaje: TRIG 8, ECHO 9, LED verde 6, LED rojo 4.
+
+## Arquitectura
+- **Backend:** FastAPI + SQLModel (SQLite en `data/hueco.db`) + pyserial. Python ≥ 3.10.
+- **Tiempo real:** WebSocket `/ws` (canal público) y `/ws/admin` (log serie, distancia, alertas).
+- **Frontend:** plantillas Jinja + Alpine.js + Leaflet + Chart.js, sin Node ni compilación.
+- `app/estado.py` es el único sitio que cambia el estado de una plaza: guarda el `Evento`,
+  actualiza el `Sensor` y avisa por WebSocket. Lo usan el simulador, la conexión serie y el admin.
+- `app/arduino/`: `protocolo.py` (parser puro, con tests), `conexion.py` (un hilo es el único dueño
+  del puerto: detección probando `0`, handshake, polling `2`→`1` cada 500 ms, reconexión solo si se
+  desenchufa) y `placa_virtual.py` (imita el sketch cuando no hay placa).
+- `app/simulador.py`: plazas simuladas (demanda por hora, velocidad, hora punta) e historial
+  sintético de 14 días (eventos con origen `historico`).
+- `data/russafa.json`: plazas sobre calles reales, generadas con `scripts/generar_plazas.py` a
+  partir de OpenStreetMap (© OpenStreetMap contributors, ODbL).
+
+## Comandos
+- Arrancar: `python3 run.py` (Windows: `py run.py`) → http://127.0.0.1:8000.
+  La primera vez crea `.venv`, instala dependencias, genera `.env` (pide la contraseña del admin) y la BD.
+- Tests: `python3 run.py test`
+- Cambiar la contraseña del admin: `python3 run.py password`
+- Para abrirlo desde móviles de la misma Wi-Fi: `python3 run.py --lan`
+
+## Estado
+- [x] Repo, `CLAUDE.md` y sketch
+- [ ] Fase 1: backend + simulador + BD
+- [ ] Fase 2: conexión serie real + tests del parser
+- [ ] Fase 3: mapa público
+- [ ] Fase 4: admin
+- [ ] Fase 5: landing
+- [ ] Fase 6: modo pitch y pulido
+
+## Pendiente de Dani
+Marcados en la web como `[PENDIENTE: …]`: precio por plaza, foto/render de la carcasa, fotos y
+roles del equipo, cifras del problema con su fuente y supuestos de los KPIs estimados.
