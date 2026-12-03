@@ -5,6 +5,7 @@
     python3 run.py --lan        además, accesible desde los móviles de tu misma Wi-Fi
     python3 run.py test         pasa los tests (puedes añadir opciones de pytest)
     python3 run.py password     cambia la contraseña del admin
+    python3 run.py placa        busca el Arduino y prueba el protocolo (con la web cerrada)
 
 La primera vez crea el entorno virtual (.venv), instala las dependencias y genera el .env con
 una clave secreta y el hash de la contraseña del admin (te la pide). Solo usa la biblioteca
@@ -190,8 +191,8 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # consolas antiguas de Windows sin UTF-8
     parser = argparse.ArgumentParser(description="Arranca HUECO con un solo comando.")
-    parser.add_argument("accion", nargs="?", default="web", choices=["web", "test", "password"],
-                        help="web (por defecto), test o password")
+    parser.add_argument("accion", nargs="?", default="web", choices=["web", "test", "password", "placa"],
+                        help="web (por defecto), test, password o placa")
     parser.add_argument("--lan", action="store_true", help="accesible desde otros dispositivos de tu red")
     parser.add_argument("--puerto", type=int, default=8000, help="puerto de la web (por defecto 8000)")
     parser.add_argument("--no-abrir", action="store_true", help="no abrir el navegador al arrancar")
@@ -206,6 +207,9 @@ def main() -> int:
     if args.accion == "test":
         py = preparar_entorno("requirements-dev.txt")
         return subprocess.call([str(py), "-m", "pytest", *extra], cwd=RAIZ)
+    if args.accion == "placa":  # lo que venga detrás (puerto, --vigilar) es para el diagnóstico
+        py = preparar_entorno()
+        return subprocess.call([str(py), "-m", "app.arduino.diagnostico", *extra], cwd=RAIZ)
     py = preparar_entorno()
     preparar_env()
     return arrancar(py, args.lan, args.puerto, not args.no_abrir, args.dev)

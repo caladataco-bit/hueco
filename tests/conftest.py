@@ -12,6 +12,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setenv("SIM_SEMILLA", "7")
     monkeypatch.setenv("SIM_DIAS_HISTORIAL", "2")
     monkeypatch.setenv("SECRET_KEY", "clave-solo-para-tests")
+    monkeypatch.setenv("PLACA_MODO", "virtual")  # los tests nunca tocan los puertos serie de verdad
     from app import db
     from app.config import obtener_ajustes
 

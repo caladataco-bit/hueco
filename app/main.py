@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from . import tareas
+from .arduino.servicio import ServicioPlaca
 from .config import RAIZ, obtener_ajustes
 from .db import cerrar, crear_tablas
 from .estado import EstadoPlazas
@@ -38,11 +39,13 @@ async def ciclo_de_vida(app: FastAPI):
     sim = Simulador(estado, velocidad=ajustes.sim_velocidad, activo=ajustes.sim_activo,
                     semilla=ajustes.sim_semilla)
     sim.preparar()
+    placa = ServicioPlaca(ajustes, estado, hub)  # la plaza física: Arduino o placa virtual
 
     app.state.ajustes = ajustes
     app.state.barrio = cargar_barrio(ajustes)
-    app.state.hub, app.state.estado, app.state.sim = hub, estado, sim
+    app.state.hub, app.state.estado, app.state.sim, app.state.placa = hub, estado, sim, placa
 
+    placa.arrancar()
     fondo = [asyncio.create_task(sim.bucle(), name="simulador"),
              asyncio.create_task(tareas.mantenimiento(estado, sim), name="mantenimiento")]
     log.info("HUECO listo: %d plazas (%d simuladas) en %s",
@@ -50,6 +53,7 @@ async def ciclo_de_vida(app: FastAPI):
     try:
         yield
     finally:
+        await placa.parar()  # suelta el puerto serie
         for tarea in fondo:
             tarea.cancel()
         await asyncio.gather(*fondo, return_exceptions=True)

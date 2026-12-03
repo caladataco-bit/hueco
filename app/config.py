@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -33,6 +34,9 @@ class Ajustes(BaseSettings):
     barrio_ruta: str = "data/russafa.json"
 
     # --- Arduino: tienen que coincidir con el sketch ---
+    # auto: la placa real si está enchufada; si no, la virtual · real: solo la real ·
+    # virtual: nunca toca los puertos (datos simulados, siempre marcados como VIRTUAL)
+    placa_modo: Literal["auto", "real", "virtual"] = "auto"
     serial_puerto: str = ""               # vacío = autodetectar probando el saludo '0' en cada puerto
     serial_baudios: int = 9600
     serial_espera_reset_s: float = 2.0    # el Uno se reinicia al abrir el puerto

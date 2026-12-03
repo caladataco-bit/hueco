@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HUECO · fase 1</title>
+  <title>HUECO · provisional</title>
   <style>
-    /* Página provisional de la fase 1: solo para comprobar que el tiempo real funciona */
+    /* Página provisional: solo para comprobar que el tiempo real y la placa funcionan */
     :root { color-scheme: dark; --fondo: #111315; --panel: #1a1d20; --texto: #eceef0; --suave: #9aa1a8;
             --libre: #3ddc84; --ocupada: #ff6b5e; --linea: #2b3035; }
     * { box-sizing: border-box; }
@@ -25,12 +25,24 @@
     .libre { color: var(--libre); } .ocupada { color: var(--ocupada); }
     .hora { color: var(--suave); font-variant-numeric: tabular-nums; }
     #conexion { color: var(--suave); font-size: 14px; margin-top: 32px; }
+    .fisica { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; background: var(--panel);
+              border: 1px solid var(--linea); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .fisica b { font-size: 32px; line-height: 1.1; }
+    .fisica .dato { color: var(--suave); font-variant-numeric: tabular-nums; }
+    .etiqueta { justify-self: end; font-size: 13px; font-weight: 700; letter-spacing: .04em; padding: 4px 10px; border-radius: 99px;
+                border: 1px solid currentColor; }
+    .etiqueta.directo { color: var(--libre); } .etiqueta.virtual { color: #f5c04a; } .etiqueta.sin { color: var(--suave); }
   </style>
 </head>
 <body>
 <main>
-  <p class="aviso">Página provisional (fase 1). El mapa llega en la fase 3 y la landing en la fase 5. Plazas simuladas salvo HUE-000.</p>
+  <p class="aviso">Página provisional. El mapa llega en la fase 3 y la landing en la fase 5. Plazas simuladas salvo HUE-000.</p>
   <h1>HUECO · Russafa en directo</h1>
+  <h2>Plaza del Arduino (HUE-000)</h2>
+  <div class="fisica">
+    <b id="fisica-estado">—</b><span id="fisica-etiqueta" class="etiqueta sin">BUSCANDO PLACA…</span>
+    <span id="fisica-dato" class="dato">Esperando a la placa</span><span id="fisica-puerto" class="dato"></span>
+  </div>
   <div class="kpis">
     <div class="kpi libre"><b id="libres">–</b>libres</div>
     <div class="kpi ocupada"><b id="ocupadas">–</b>ocupadas</div>
@@ -66,14 +78,45 @@
     while ($("cambios").children.length > 12) $("cambios").lastChild.remove();
   }
 
+  // La plaza física: la ocupación la decide el Arduino; la distancia es solo un dato
+  let placa = null, fisica = null;
+  function pintarFisica() {
+    if (fisica) {
+      const estado = fisica.ocupada === null ? "— sin dato" : fisica.ocupada ? "✕ ocupada" : "✓ libre";
+      $("fisica-estado").textContent = estado;
+      $("fisica-estado").className = fisica.ocupada === null ? "" : fisica.ocupada ? "ocupada" : "libre";
+      const d = fisica.distancia_cm;
+      $("fisica-dato").textContent = d === null ? "Distancia: —" : d === 0 ? "Distancia: sin eco" : `Distancia medida: ${d} cm`;
+    }
+    if (placa) {
+      const [texto, clase] = placa.en_directo ? ["EN DIRECTO", "directo"]
+        : placa.virtual ? ["VIRTUAL · datos simulados", "virtual"]
+        : placa.sin_senal ? ["SIN SEÑAL", "sin"] : ["BUSCANDO PLACA…", "sin"];
+      $("fisica-etiqueta").textContent = texto;
+      $("fisica-etiqueta").className = `etiqueta ${clase}`;
+    }
+  }
+
+  const ultimoEstado = {};  // id → ocupada, para anotar solo los cambios de verdad
+  function recibirPlaza(p) {
+    if (p.tipo === "fisico") { fisica = p; pintarFisica(); }
+    if (p.id in ultimoEstado && ultimoEstado[p.id] !== p.ocupada && p.ocupada !== null) anotarCambio(p);
+    ultimoEstado[p.id] = p.ocupada;
+  }
+
   function conectar(espera = 1000) {
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
     ws.onopen = () => { $("conexion").textContent = "Conectado: los cambios llegan solos, sin recargar."; espera = 1000; };
     ws.onmessage = (e) => {
       const { tipo, datos } = JSON.parse(e.data);
-      if (tipo === "snapshot") pintarResumen(datos.resumen);
+      if (tipo === "snapshot") {
+        pintarResumen(datos.resumen);
+        datos.plazas.forEach((p) => { ultimoEstado[p.id] = p.ocupada; if (p.tipo === "fisico") fisica = p; });
+        placa = datos.placa; pintarFisica();
+      }
       if (tipo === "resumen") pintarResumen(datos);
-      if (tipo === "plaza" && datos.ultimo_cambio) anotarCambio(datos);
+      if (tipo === "plaza") recibirPlaza(datos);
+      if (tipo === "placa") { placa = datos; pintarFisica(); }
     };
     ws.onclose = () => {
       $("conexion").textContent = "Sin conexión con el servidor. Reintentando…";

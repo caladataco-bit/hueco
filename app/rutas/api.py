@@ -37,6 +37,12 @@ def estado(request: Request) -> dict[str, Any]:
     return {"simulador": st.sim.info(), "conectados": st.hub.conectados, "hora": iso(ahora())}
 
 
+@router.get("/placa")
+def placa(request: Request) -> dict[str, Any]:
+    """La plaza física: si la placa está en directo o es la virtual, el puerto y la última lectura."""
+    return request.app.state.placa.info()
+
+
 @router.get("/salud")
 def salud() -> dict[str, bool]:
     """Para comprobar que el servidor responde."""

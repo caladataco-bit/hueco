@@ -59,9 +59,14 @@ cuenta: solo contesta cuando le preguntas.
 - **Frontend:** plantillas Jinja + Alpine.js + Leaflet + Chart.js, sin Node ni compilación.
 - `app/estado.py` es el único sitio que cambia el estado de una plaza: guarda el `Evento`,
   actualiza el `Sensor` y avisa por WebSocket. Lo usan el simulador, la conexión serie y el admin.
-- `app/arduino/`: `protocolo.py` (parser puro, con tests), `conexion.py` (un hilo es el único dueño
-  del puerto: detección probando `0`, handshake, polling `2`→`1` cada 500 ms, reconexión solo si se
-  desenchufa) y `placa_virtual.py` (imita el sketch cuando no hay placa).
+- `app/arduino/`: `protocolo.py` (parser puro), `puertos.py` (candidatos USB, apertura exclusiva,
+  errores explicados), `canal.py` (un comando cada vez, descarta respuestas tardías), `conexion.py`
+  (un hilo es el único dueño del puerto: detección probando `0` tras 2 s de reinicio, polling
+  `2`→`1` cada 500 ms, comandos manuales entre vueltas, reconexión solo si se desenchufa; sin
+  respuesta 5 s → plaza «sin dato»), `placa_virtual.py` (puerto falso que imita el sketch),
+  `servicio.py` (puente hilo → bucle asyncio) y `diagnostico.py` (`run.py placa`).
+- `PLACA_MODO`: `auto` (real si está, si no virtual), `real`, `virtual` (tests: nunca toca puertos).
+  Origen de los eventos de HUE-000: `arduino` (handshake OK) o `virtual`.
 - `app/simulador.py`: plazas simuladas (demanda por hora, velocidad, hora punta) e historial
   sintético de 14 días (eventos con origen `historico`).
 - `data/russafa.json`: plazas sobre calles reales, generadas con `scripts/generar_plazas.py` a
@@ -71,6 +76,7 @@ cuenta: solo contesta cuando le preguntas.
 - Arrancar: `python3 run.py` (Windows: `py run.py`) → http://127.0.0.1:8000.
   La primera vez crea `.venv`, instala dependencias, genera `.env` (pide la contraseña del admin) y la BD.
 - Tests: `python3 run.py test`
+- Probar la placa (con la web cerrada): `python3 run.py placa [puerto] [--vigilar]`
 - Cambiar la contraseña del admin: `python3 run.py password`
 - Para abrirlo desde móviles de la misma Wi-Fi: `python3 run.py --lan`
 - Servidor de desarrollo sin tocar los datos de Dani:
@@ -83,11 +89,13 @@ cuenta: solo contesta cuando le preguntas.
 - Tests con `httpx2` (Starlette ya no quiere `httpx`). Para tocar el estado desde un test, pasar
   por el bucle del servidor: `cliente.portal.call(funcion, ...)`.
 - Versiones fijadas en `requirements.txt` (probadas con Python 3.15).
+- Tests de la conexión sin hardware: `PlacaVirtual` haciéndose pasar por un puerto USB y, en
+  Mac/Linux, un pseudoterminal (`os.openpty`) con un Arduino de mentira (pyserial de verdad).
 
 ## Estado
 - [x] Repo, `CLAUDE.md` y sketch
 - [x] Fase 1: backend + simulador + BD
-- [ ] Fase 2: conexión serie real + tests del parser
+- [x] Fase 2: conexión serie real + tests del parser
 - [ ] Fase 3: mapa público
 - [ ] Fase 4: admin
 - [ ] Fase 5: landing

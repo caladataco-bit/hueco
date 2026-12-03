@@ -112,9 +112,13 @@ class EstadoPlazas:
             return False
         momento = momento or ahora()
         plaza.ultimo_ping = momento
+        distancia_nueva = distancia_cm is not None and distancia_cm != plaza.distancia_cm
         if distancia_cm is not None:
             plaza.distancia_cm = distancia_cm
         if plaza.ocupada == ocupada and plaza.origen == origen:
+            if distancia_nueva and plaza.fisica:
+                # La distancia del sensor físico se enseña en directo, solo como dato
+                self.hub.emitir(PUBLICO, "plaza", plaza.a_dict())
             return False
 
         cambio = plaza.ocupada != ocupada
@@ -138,6 +142,21 @@ class EstadoPlazas:
         if cambio:
             self.hub.emitir(PUBLICO, "resumen", self.resumen())
         return cambio
+
+    def sin_dato(self, sensor_id: str) -> None:
+        """La fuente de la plaza ha dejado de contestar: ya no se sabe si está libre u ocupada."""
+        plaza = self.plazas.get(sensor_id)
+        if plaza is None or plaza.ocupada is None:
+            return
+        plaza.ocupada = plaza.distancia_cm = None
+        with sesion() as s:
+            sensor = s.get(Sensor, sensor_id)
+            if sensor is not None:
+                sensor.ocupada = sensor.distancia_cm = None
+                s.add(sensor)
+                s.commit()
+        self.hub.emitir(PUBLICO, "plaza", plaza.a_dict())
+        self.hub.emitir(PUBLICO, "resumen", self.resumen())
 
     def guardar_latidos(self) -> None:
         """Pasa a la BD lo que solo estaba en memoria: último ping, distancia y batería."""
