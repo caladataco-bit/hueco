@@ -54,7 +54,7 @@ cuenta: solo contesta cuando le preguntas.
 - Pines del montaje: TRIG 8, ECHO 9, LED verde 6, LED rojo 4.
 
 ## Arquitectura
-- **Backend:** FastAPI + SQLModel (SQLite en `data/hueco.db`) + pyserial. Python ≥ 3.10.
+- **Backend:** FastAPI + SQLModel (SQLite en `data/hueco.db`) + pyserial. Python ≥ 3.11 (probado con 3.15).
 - **Tiempo real:** WebSocket `/ws` (canal público) y `/ws/admin` (log serie, distancia, alertas).
 - **Frontend:** plantillas Jinja + Alpine.js + Leaflet + Chart.js, sin Node ni compilación.
 - `app/estado.py` es el único sitio que cambia el estado de una plaza: guarda el `Evento`,
@@ -73,10 +73,20 @@ cuenta: solo contesta cuando le preguntas.
 - Tests: `python3 run.py test`
 - Cambiar la contraseña del admin: `python3 run.py password`
 - Para abrirlo desde móviles de la misma Wi-Fi: `python3 run.py --lan`
+- Servidor de desarrollo sin tocar los datos de Dani:
+  `DB_RUTA=/tmp/hueco_dev.db .venv/bin/python -m uvicorn app.main:app --port 8010 --reload`
+
+## Notas técnicas (versiones de 2026)
+- SQLModel 0.0.50 guarda los `datetime` **con zona** (en UTC). Usar siempre `reloj.ahora()`
+  (hora de Valencia con zona) y `reloj.local()` para agrupar por hora o día; nunca fechas sin zona.
+- Starlette 1.x: `plantillas.TemplateResponse(request, "pagina.html", {...})` (la request va primero).
+- Tests con `httpx2` (Starlette ya no quiere `httpx`). Para tocar el estado desde un test, pasar
+  por el bucle del servidor: `cliente.portal.call(funcion, ...)`.
+- Versiones fijadas en `requirements.txt` (probadas con Python 3.15).
 
 ## Estado
 - [x] Repo, `CLAUDE.md` y sketch
-- [ ] Fase 1: backend + simulador + BD
+- [x] Fase 1: backend + simulador + BD
 - [ ] Fase 2: conexión serie real + tests del parser
 - [ ] Fase 3: mapa público
 - [ ] Fase 4: admin

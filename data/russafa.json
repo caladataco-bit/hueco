@@ -1,0 +1,353 @@
+{
+ "barrio": "Russafa, València",
+ "fuente": "© OpenStreetMap contributors (ODbL). Plazas colocadas con scripts/generar_plazas.py",
+ "generado": "2026-12-03",
+ "centro": {
+  "lat": 39.46187,
+  "lng": -0.372499
+ },
+ "zoom": 16,
+ "punto_partida": {
+  "nombre": "Mercat de Russafa",
+  "lat": 39.462019,
+  "lng": -0.371405
+ },
+ "plazas": [
+  {
+   "id": "HUE-000",
+   "calle": "Carrer de Cadis",
+   "lat": 39.461399,
+   "lng": -0.373336,
+   "tipo": "fisico"
+  },
+  {
+   "id": "HUE-001",
+   "calle": "Carrer de Cadis",
+   "lat": 39.461967,
+   "lng": -0.373747,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-002",
+   "calle": "Carrer de Cadis",
+   "lat": 39.460802,
+   "lng": -0.372924,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-003",
+   "calle": "Carrer de Cadis",
+   "lat": 39.460251,
+   "lng": -0.372537,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-004",
+   "calle": "Carrer de Cadis",
+   "lat": 39.459745,
+   "lng": -0.372181,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-005",
+   "calle": "Carrer de Cadis",
+   "lat": 39.459107,
+   "lng": -0.371729,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-006",
+   "calle": "Carrer de Cadis",
+   "lat": 39.46396,
+   "lng": -0.375165,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-007",
+   "calle": "Carrer de Cadis",
+   "lat": 39.463389,
+   "lng": -0.374758,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-008",
+   "calle": "Carrer de Cadis",
+   "lat": 39.46282,
+   "lng": -0.374346,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-009",
+   "calle": "Carrer de Sueca",
+   "lat": 39.458495,
+   "lng": -0.373093,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-010",
+   "calle": "Carrer de Sueca",
+   "lat": 39.461644,
+   "lng": -0.375279,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-011",
+   "calle": "Carrer de Sueca",
+   "lat": 39.462264,
+   "lng": -0.375712,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-012",
+   "calle": "Carrer de Sueca",
+   "lat": 39.459312,
+   "lng": -0.373652,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-013",
+   "calle": "Carrer de Sueca",
+   "lat": 39.459951,
+   "lng": -0.374098,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-014",
+   "calle": "Carrer de Sueca",
+   "lat": 39.46059,
+   "lng": -0.374544,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-015",
+   "calle": "Carrer de Sueca",
+   "lat": 39.461229,
+   "lng": -0.37499,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-016",
+   "calle": "Carrer del Literat Azorín",
+   "lat": 39.459981,
+   "lng": -0.37509,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-017",
+   "calle": "Carrer del Literat Azorín",
+   "lat": 39.46037,
+   "lng": -0.374149,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-018",
+   "calle": "Carrer del Literat Azorín",
+   "lat": 39.46076,
+   "lng": -0.37321,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-019",
+   "calle": "Carrer de Dénia",
+   "lat": 39.463265,
+   "lng": -0.374286,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-020",
+   "calle": "Carrer de Dénia",
+   "lat": 39.463487,
+   "lng": -0.373098,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-021",
+   "calle": "Carrer de Dénia",
+   "lat": 39.46315,
+   "lng": -0.374704,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-022",
+   "calle": "Carrer de Dénia",
+   "lat": 39.462807,
+   "lng": -0.375509,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-023",
+   "calle": "Carrer de Carles Cervera",
+   "lat": 39.461314,
+   "lng": -0.372726,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-024",
+   "calle": "Carrer de Carles Cervera",
+   "lat": 39.461951,
+   "lng": -0.372739,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-025",
+   "calle": "Carrer de Carles Cervera",
+   "lat": 39.46254,
+   "lng": -0.3726,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-026",
+   "calle": "Carrer de Carles Cervera",
+   "lat": 39.463119,
+   "lng": -0.372255,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-027",
+   "calle": "Carrer de Pere III el Gran",
+   "lat": 39.462105,
+   "lng": -0.370237,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-028",
+   "calle": "Carrer de Pere III el Gran",
+   "lat": 39.462501,
+   "lng": -0.369282,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-029",
+   "calle": "Carrer del Pintor Salvador Abril",
+   "lat": 39.463941,
+   "lng": -0.371052,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-030",
+   "calle": "Carrer del Pintor Salvador Abril",
+   "lat": 39.463282,
+   "lng": -0.370583,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-031",
+   "calle": "Carrer del Pintor Salvador Abril",
+   "lat": 39.462624,
+   "lng": -0.370114,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-032",
+   "calle": "Carrer del Pintor Salvador Abril",
+   "lat": 39.461972,
+   "lng": -0.369636,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-033",
+   "calle": "Carrer del Pintor Salvador Abril",
+   "lat": 39.461306,
+   "lng": -0.369184,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-034",
+   "calle": "Carrer del Doctor Serrano",
+   "lat": 39.462516,
+   "lng": -0.372195,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-035",
+   "calle": "Carrer del Doctor Serrano",
+   "lat": 39.462635,
+   "lng": -0.373182,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-036",
+   "calle": "Carrer de Sevilla",
+   "lat": 39.463066,
+   "lng": -0.3737,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-037",
+   "calle": "Carrer de Sevilla",
+   "lat": 39.46435,
+   "lng": -0.374437,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-038",
+   "calle": "Carrer de Sevilla",
+   "lat": 39.463704,
+   "lng": -0.374079,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-039",
+   "calle": "Carrer dels Tomasos",
+   "lat": 39.461626,
+   "lng": -0.372141,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-040",
+   "calle": "Carrer dels Tomasos",
+   "lat": 39.461622,
+   "lng": -0.373012,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-041",
+   "calle": "Carrer de Francesc Sempere",
+   "lat": 39.460604,
+   "lng": -0.370793,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-042",
+   "calle": "Carrer de Francesc Sempere",
+   "lat": 39.46122,
+   "lng": -0.371258,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-043",
+   "calle": "Carrer del Dr Sumsi",
+   "lat": 39.460825,
+   "lng": -0.367569,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-044",
+   "calle": "Carrer del Dr Sumsi",
+   "lat": 39.461516,
+   "lng": -0.368039,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-045",
+   "calle": "Carrer del Dr Sumsi",
+   "lat": 39.462203,
+   "lng": -0.368518,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-046",
+   "calle": "Carrer del Dr Sumsi",
+   "lat": 39.462889,
+   "lng": -0.368999,
+   "tipo": "simulado"
+  },
+  {
+   "id": "HUE-047",
+   "calle": "Carrer del Dr Sumsi",
+   "lat": 39.463569,
+   "lng": -0.36949,
+   "tipo": "simulado"
+  }
+ ]
+}

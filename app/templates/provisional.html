@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUECO · fase 1</title>
+  <style>
+    /* Página provisional de la fase 1: solo para comprobar que el tiempo real funciona */
+    :root { color-scheme: dark; --fondo: #111315; --panel: #1a1d20; --texto: #eceef0; --suave: #9aa1a8;
+            --libre: #3ddc84; --ocupada: #ff6b5e; --linea: #2b3035; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fondo); color: var(--texto); }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; }
+    .aviso { color: var(--suave); font-size: 14px; margin: 0 0 8px; }
+    h1 { font-size: 28px; margin: 0 0 24px; }
+    h2 { font-size: 16px; color: var(--suave); font-weight: 600; margin: 32px 0 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .kpi { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 16px; }
+    .kpi b { display: block; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi.libre b { color: var(--libre); } .kpi.ocupada b { color: var(--ocupada); }
+    ul, ol { list-style: none; margin: 0; padding: 0; }
+    #calles li, #cambios li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+    #cambios li { animation: entra .4s ease-out; }
+    @keyframes entra { from { background: #ffffff14; } to { background: transparent; } }
+    .libre { color: var(--libre); } .ocupada { color: var(--ocupada); }
+    .hora { color: var(--suave); font-variant-numeric: tabular-nums; }
+    #conexion { color: var(--suave); font-size: 14px; margin-top: 32px; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="aviso">Página provisional (fase 1). El mapa llega en la fase 3 y la landing en la fase 5. Plazas simuladas salvo HUE-000.</p>
+  <h1>HUECO · Russafa en directo</h1>
+  <div class="kpis">
+    <div class="kpi libre"><b id="libres">–</b>libres</div>
+    <div class="kpi ocupada"><b id="ocupadas">–</b>ocupadas</div>
+    <div class="kpi"><b id="total">–</b>plazas</div>
+  </div>
+  <h2>Libres por calle</h2>
+  <ul id="calles"></ul>
+  <h2>Últimos cambios</h2>
+  <ol id="cambios"></ol>
+  <p id="conexion">Conectando…</p>
+</main>
+<script>
+  // Conexión en tiempo real con reconexión automática
+  const $ = (id) => document.getElementById(id);
+  const hora = (iso) => iso ? new Date(iso).toLocaleTimeString("es-ES") : "";
+
+  function pintarResumen(r) {
+    $("libres").textContent = r.libres;
+    $("ocupadas").textContent = r.ocupadas;
+    $("total").textContent = r.total;
+    $("calles").replaceChildren(...r.por_calle.map((c) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${c.calle}</span><span class="libre">${c.libres} / ${c.total}</span>`;
+      return li;
+    }));
+  }
+
+  function anotarCambio(p) {
+    const li = document.createElement("li");
+    const estado = p.ocupada ? '<span class="ocupada">✕ ocupada</span>' : '<span class="libre">✓ libre</span>';
+    li.innerHTML = `<span>${p.id} · ${p.calle}</span><span>${estado} <span class="hora">${hora(p.ultimo_cambio)} · ${p.origen}</span></span>`;
+    $("cambios").prepend(li);
+    while ($("cambios").children.length > 12) $("cambios").lastChild.remove();
+  }
+
+  function conectar(espera = 1000) {
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+    ws.onopen = () => { $("conexion").textContent = "Conectado: los cambios llegan solos, sin recargar."; espera = 1000; };
+    ws.onmessage = (e) => {
+      const { tipo, datos } = JSON.parse(e.data);
+      if (tipo === "snapshot") pintarResumen(datos.resumen);
+      if (tipo === "resumen") pintarResumen(datos);
+      if (tipo === "plaza" && datos.ultimo_cambio) anotarCambio(datos);
+    };
+    ws.onclose = () => {
+      $("conexion").textContent = "Sin conexión con el servidor. Reintentando…";
+      setTimeout(() => conectar(Math.min(espera * 2, 15000)), espera);
+    };
+  }
+  conectar();
+</script>
+</body>
+</html>

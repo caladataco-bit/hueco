@@ -1,0 +1,12 @@
+# Dependencias de HUECO (las instala run.py en .venv). Versiones fijadas y probadas con
+# Python 3.15: así el día de la presentación no se cuela ninguna actualización.
+fastapi==0.165.1          # web y API
+uvicorn==0.55.0           # servidor
+websockets==17.4          # WebSocket para uvicorn (tiempo real)
+sqlmodel==0.0.50          # base de datos SQLite
+pydantic-settings==2.16.4 # lee la configuración de .env
+jinja2==3.1.6             # plantillas HTML
+itsdangerous==2.2.0       # cookie de sesión firmada (admin)
+python-multipart==0.0.34  # formularios (login y leads)
+pyserial==3.5             # conexión con el Arduino
+tzdata==2026.6            # zonas horarias (necesario en Windows)
