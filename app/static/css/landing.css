@@ -24,12 +24,6 @@ html { scroll-padding-top: 88px; scroll-behavior: smooth; }
   border: 1px solid var(--borde-fuerte); border-top: 0; border-radius: 0 0 3px 3px; pointer-events: none;
 }
 
-/* Lo que falta por poner: [PENDIENTE: …] y [FOTO: …], bien visible y sin colores de estado */
-mark.pendiente {
-  padding: 1px 6px; border: 1px dashed rgb(246 247 244 / .5); border-radius: 6px; background: transparent;
-  color: var(--texto); font: 600 .86em/1.6 var(--f-texto); letter-spacing: .005em;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
 
 .nota { margin-top: var(--e-3); font-size: 13px; line-height: 1.5; color: var(--texto-3); }
 
@@ -426,6 +420,7 @@ mark.pendiente {
 .formula__op { font: 600 16px/1.5 var(--f-cifras); text-align: center; color: var(--texto-3); }
 .formula__termino { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .formula__nombre { min-width: 10.5em; font-weight: 500; }
+.formula__valor { font-weight: 600; }
 
 /* ---------- 06 · El equipo ---------- */
 .equipo { display: grid; gap: 0 clamp(24px, 4vw, 48px); }

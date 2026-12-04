@@ -80,11 +80,6 @@
 .pestana > .seccion__sub { margin-top: calc(var(--e-4) * -1); }
 .seccion__cabeza + .seccion__sub { margin-top: var(--e-1); }
 
-/* Lo simulado se dice: etiqueta neutra junto al dato */
-.etiqueta-sim {
-  display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border: 1px solid var(--borde-fuerte);
-  border-radius: 999px; font: 600 12px/1 var(--f-texto); letter-spacing: .02em; color: var(--texto-3); white-space: nowrap;
-}
 
 .vacio { color: var(--texto-3); font-size: 13.5px; }
 .vacio--guia { display: grid; gap: var(--e-2); padding: var(--e-4); border: 1px solid var(--borde); border-radius: var(--r-m); line-height: 1.5; }
@@ -273,7 +268,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 .tabla-vista th { position: sticky; top: 0; padding: 8px 12px; background: var(--sup-2); color: var(--texto-3); font-size: 12px; font-weight: 600; text-align: left; }
 .tabla-vista td { padding: 5px 12px; border-top: 1px solid var(--borde); color: var(--texto); }
 
-.consola { display: grid; gap: var(--e-3); }
+.consola, .mano-virtual { display: grid; gap: var(--e-3); }
 .teclas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); }
 .tecla {
   display: grid; justify-items: center; gap: 4px; padding: 12px 8px 10px; border: 1px solid var(--borde-fuerte); border-radius: var(--r-m);
@@ -413,8 +408,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 .plano-admin__ver-todo { border-color: var(--borde-fuerte); box-shadow: var(--sombra-1); color: var(--texto); }
 .leaflet-marker-draggable { cursor: grab; }
 
-/* La lente de la pestaña: lo que no entra se apaga (pero se sigue viendo dónde está) */
-.pm--apagada { opacity: .16; }
+/* La ficha elegida en el panel (la lente que apaga el resto está en plano.css) */
 .pm--elegida { transform: scale(1.3); }
 .pm--elegida .pm__forma { box-shadow: 0 0 0 2px var(--fondo-hondo), 0 0 0 4px var(--blanco); }
 .pm--fisica.pm--elegida .pm__forma { box-shadow: 0 0 0 2px var(--fondo-hondo), 0 0 0 4px var(--amarillo), 0 0 0 6px var(--blanco); }

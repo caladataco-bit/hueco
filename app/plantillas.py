@@ -21,3 +21,12 @@ def marcar_pendientes(texto: object) -> Markup:
 
 
 plantillas.env.filters["pendientes"] = marcar_pendientes
+
+
+def numero(valor: float, lang: str = "es") -> str:
+    """Un número para el texto, sin ceros de sobra: «1.234,5» en español y «1,234.5» en inglés."""
+    texto = f"{valor:,.2f}".rstrip("0").rstrip(".")
+    return texto.translate(str.maketrans(",.", ".,")) if lang == "es" else texto
+
+
+plantillas.env.filters["numero"] = numero

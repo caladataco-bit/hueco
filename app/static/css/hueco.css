@@ -228,7 +228,7 @@ input.campo__control.cifras { font-family: var(--f-cifras); font-size: 14.5px; }
 /* ---------- Dígitos que ruedan (cifras que cambian en vivo) ---------- */
 .digitos { position: relative; display: inline-flex; font-family: var(--f-cifras); font-variant-numeric: tabular-nums; line-height: 1; }
 .digitos::before { content: "\200b"; width: 0; }   /* da a la cifra la línea base del texto */
-.digitos__texto { display: inline-block; }
+.digitos__texto, .digitos__signo { display: inline-block; }
 .digitos__celda { display: inline-block; height: 1em; overflow: hidden; }
 .digitos__tira { display: flex; flex-direction: column; transform: translateY(calc(var(--d, 0) * -1em));
   transition: transform var(--t-lento) var(--salida); }
@@ -273,6 +273,20 @@ input.campo__control.cifras { font-family: var(--f-cifras); font-size: 14.5px; }
 .medidor__escala { position: relative; height: 14px; font: 12px/1 var(--f-cifras); color: var(--texto-3); }
 .medidor__escala span { position: absolute; top: 0; }
 .medidor__escala span:last-child { right: 0; }
+
+/* ---------- Marcas comunes: lo simulado y lo que falta ---------- */
+/* Lo simulado se dice: etiqueta neutra junto al dato */
+.etiqueta-sim {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border: 1px solid var(--borde-fuerte);
+  border-radius: 999px; font: 600 12px/1 var(--f-texto); letter-spacing: .02em; color: var(--texto-3); white-space: nowrap;
+}
+
+/* Lo que falta por poner: [PENDIENTE: …] y [FOTO: …], bien visible y sin colores de estado */
+mark.pendiente {
+  padding: 1px 6px; border: 1px dashed rgb(246 247 244 / .5); border-radius: 6px; background: transparent;
+  color: var(--texto); font: 600 .86em/1.6 var(--f-texto); letter-spacing: .005em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 
 /* ---------- Aviso flotante (sobre el mapa) ---------- */
 .aviso {

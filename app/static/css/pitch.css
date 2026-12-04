@@ -1,0 +1,308 @@
+/* HUECO · modo pitch (proyector, solo el equipo).
+   A la izquierda, el tablero: plazas libres, minutos y CO₂ estimados, la plaza física y el QR.
+   A la derecha, el plano de Russafa a sangre. Cuando HUE-000 cambia, su ficha sale en grande sobre el
+   plano y el resto de plazas se apaga (la lente, en plano.css).
+   Sigue DESIGN.md: verde solo para libre, rojo solo para ocupada y amarillo solo para HUE-000 y su umbral.
+   Pensado para 1920 × 1080; se comprime hasta 1280 × 720. */
+
+.pagina-pitch { height: 100dvh; overflow: hidden; }
+.pagina-pitch kbd {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border: 1px solid var(--borde-fuerte); border-radius: 6px; background: var(--fondo-hondo);
+  font: 600 12px/1 var(--f-cifras); color: var(--texto-2);
+}
+/* Sin tocar el ratón, los controles y el cursor se esconden: en el proyector solo se ve la demo */
+.pitch--quieto, .pitch--quieto * { cursor: none !important; }
+
+.pitch {
+  --rail: clamp(380px, 29vw, 560px);
+  --rail-pad: clamp(24px, 2.1vw, 40px);
+  display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); height: 100dvh;
+}
+
+/* ---------- El tablero (columna izquierda) ---------- */
+.rail {
+  position: relative; z-index: 3;   /* por encima del plano: las fórmulas salen sobre él */
+  display: flex; flex-direction: column; gap: clamp(12px, 2.4vh, 28px); min-height: 0;
+  padding: clamp(20px, 3.4vh, 40px) var(--rail-pad);
+  background: var(--marino); border-right: 1px solid var(--borde);
+}
+.rail__cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); }
+.rail__logo { width: auto; height: 26px; }
+.rail__lugar { display: flex; align-items: center; gap: var(--e-3); min-width: 0; }
+.rail__barrio { font: 600 14px/1.2 var(--f-texto); color: var(--texto-2); white-space: nowrap; }
+
+/* Filas del tablero, separadas por la U muy plana (una línea con dos patas) */
+.tablero-kpi { display: grid; }
+.kpi { position: relative; display: grid; gap: var(--e-2); padding: clamp(12px, 2vh, 22px) 0; }
+.kpi:first-child { padding-top: 0; }
+.kpi::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+  border: 1px solid var(--borde-fuerte); border-top: 0; border-radius: 0 0 3px 3px; pointer-events: none;
+}
+.kpi__cabeza { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.kpi__nombre { font: 600 clamp(16px, 1.05vw, 20px)/1.25 var(--f-texto); color: var(--texto-2); }
+.kpi__fx { width: 18px; height: 18px; flex: none; margin-left: auto; color: var(--texto-3);
+  transition: color var(--t-rapido) ease; }
+.kpi__valor { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; row-gap: 4px; }
+.kpi__cifra { font: 600 min(3vw, 5.4vh, 56px)/1 var(--f-cifras); letter-spacing: -.02em; color: var(--texto); }
+.kpi__cifra--libres { font-size: min(6.25vw, 11vh, 120px); letter-spacing: -.04em; color: var(--libre); }
+.kpi__cifra--falta { color: var(--texto-3); }
+.kpi__de { font: 500 clamp(16px, 1.15vw, 22px)/1.2 var(--f-texto); color: var(--texto-2); }
+.kpi__unidad { font: 600 clamp(15px, 1vw, 19px)/1 var(--f-texto); color: var(--texto-2); }
+.kpi__falta { font: 500 clamp(14px, .95vw, 17px)/1.2 var(--f-texto); color: var(--texto-3); }
+.kpi__nota { min-height: 1.4em; font-size: 14px; line-height: 1.4; color: var(--texto-3); }
+
+/* Los KPIs estimados enseñan su fórmula al pasar, al enfocar o con la tecla F */
+.kpi--estimado { cursor: help; border-radius: 4px; }
+.kpi--estimado:focus-visible { outline-offset: 6px; }
+.kpi--estimado:hover .kpi__fx, .kpi--estimado:focus-visible .kpi__fx, .pitch--formulas .kpi__fx { color: var(--texto); }
+
+.formula {
+  position: absolute; z-index: 10; left: calc(100% + var(--rail-pad) + 20px); width: min(440px, 34vw);
+  display: grid; gap: 10px; padding: 18px 20px;
+  background: var(--sup-2); border: 1px solid var(--borde-fuerte); border-radius: 16px; box-shadow: var(--sombra-2);
+  font-size: 15px; line-height: 1.45; color: var(--texto-2); cursor: auto;
+  opacity: 0; visibility: hidden; translate: -8px 0; pointer-events: none;
+  transition: opacity var(--t-medio) var(--salida), translate var(--t-medio) var(--salida), visibility 0s linear var(--t-medio);
+}
+/* Con las dos a la vista (F) no se pisan: la de minutos crece hacia arriba y la del CO₂ hacia abajo */
+.formula--arriba { bottom: 0; }
+.formula--abajo { top: 0; }
+.kpi--estimado:hover .formula, .kpi--estimado:focus-visible .formula, .pitch--formulas .formula {
+  opacity: 1; visibility: visible; translate: none; transition-delay: 0s;
+}
+.formula__ecuacion { color: var(--texto); font-weight: 500; }
+.formula__ecuacion b { font-weight: 700; }
+.formula__op { padding: 0 2px; color: var(--texto-3); }
+.formula__cuenta .cifras { font-weight: 600; color: var(--texto); }
+.formula__nota, .formula__fuente { font-size: 13.5px; color: var(--texto-3); }
+
+.tablero-kpi__pie { padding-top: clamp(10px, 1.6vh, 16px); font: 500 14px/1.4 var(--f-texto); color: var(--texto-3); }
+.tablero-kpi__vueltas { font-weight: 600; color: var(--texto-2); }
+
+/* ---------- La plaza física, siempre a la vista (clic o R: se queda en grande) ---------- */
+.real {
+  display: grid; gap: var(--e-3); width: 100%; margin-top: auto; padding: var(--e-4) 18px;
+  border: 1px solid var(--borde-fuerte); border-radius: var(--r-l); background: var(--sup-1);
+  text-align: left; cursor: pointer;
+  transition: background-color var(--t-rapido) ease, border-color var(--t-rapido) ease;
+}
+.real:hover { background: var(--sup-2); }
+.real[aria-pressed="true"] { border-color: rgb(245 194 48 / .55); background: var(--sup-2); }
+.real__fila { display: flex; align-items: center; gap: var(--e-3); min-width: 0; }
+.real__fila--estado { gap: var(--e-4); }
+/* El mismo punto que en el plano: forma por estado y anillo amarillo de pintura vial */
+.real__marca {
+  width: 16px; height: 16px; flex: none; margin: 0 4px; border-radius: 50%; background: var(--sup-1);
+  box-shadow: 0 0 0 2px var(--sup-1), 0 0 0 4px var(--amarillo);
+  transition: border-radius var(--t-medio) var(--salida), background-color var(--t-rapido) ease;
+}
+.real__marca--libre { background: var(--libre); }
+.real__marca--ocupada { border-radius: 4px; background: var(--ocupada); }
+.real__marca--sin { border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--sin-dato), 0 0 0 2px var(--sup-1), 0 0 0 4px var(--amarillo); }
+.real__id { flex: none; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.real__sub { min-width: 0; overflow: hidden; font: 500 14px/1.3 var(--f-texto); color: var(--texto-2);
+  white-space: nowrap; text-overflow: ellipsis; }
+.real__sub > span + span::before { content: " · "; color: var(--texto-3); }
+.real__estado { font: 600 clamp(22px, 1.6vw, 30px)/1 var(--f-titulo); letter-spacing: .01em; text-transform: uppercase; }
+.real__estado--libre, .foco--libre .foco__estado { color: var(--libre); }
+.real__estado--ocupada, .foco--ocupada .foco__estado { color: var(--ocupada-texto); }
+.real__estado--sin, .foco--sin .foco__estado { color: var(--texto-3); }
+.real__cm { font-size: clamp(17px, 1.2vw, 22px); font-weight: 600; white-space: nowrap; }
+.real .estado-placa { margin-left: auto; }
+
+/* ---------- QR del mapa público ---------- */
+.qr-rail {
+  display: flex; align-items: center; gap: var(--e-4); padding: var(--e-3);
+  border: 1px solid var(--borde); border-radius: 16px; background: var(--sup-1);
+}
+.qr-rail__codigo { width: clamp(84px, 11vh, 120px); height: auto; flex: none; border-radius: 8px; }
+.qr-rail__texto { display: grid; gap: 4px; min-width: 0; }
+.qr-rail__titulo { font: 600 clamp(15px, 1.05vw, 19px)/1.25 var(--f-titulo); }
+.qr-rail__url { font-size: 14px; color: var(--texto-2); overflow-wrap: anywhere; }
+.qr-rail__aviso { font-size: 12.5px; line-height: 1.4; color: var(--texto-3); }
+
+/* ---------- La escena: el plano a sangre ---------- */
+.escena { position: relative; z-index: 1; min-width: 0; overflow: hidden; background: var(--fondo-hondo); }
+.escena__plano { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
+.pagina-pitch .pm { scale: 1.3; }   /* puntos más grandes: se leen desde el fondo de la sala */
+
+.escena__honesto {
+  position: absolute; z-index: 4; top: 20px; right: 24px; max-width: min(54ch, calc(100% - 48px));
+  padding: 8px 14px; border: 1px solid var(--borde); border-radius: 12px; background: var(--marino);
+  box-shadow: var(--sombra-1); font: 500 14px/1.4 var(--f-texto); color: var(--texto-2);
+}
+
+/* ---------- La ficha de la plaza real, en grande ---------- */
+.foco {
+  position: absolute; z-index: 5; top: 50%; right: clamp(20px, 2.5vw, 48px); translate: 0 -50%;
+  container-type: inline-size; width: min(48%, 760px); max-height: calc(100% - 96px);
+  display: grid; gap: clamp(14px, 2.2vh, 24px); padding: clamp(20px, 2.2vw, 40px);
+  background: var(--marino); border: 1px solid var(--borde-fuerte); border-radius: var(--r-l); box-shadow: var(--sombra-2);
+  transform-origin: left center;   /* crece desde el lado de la plaza, que queda a la izquierda */
+  animation: foco-entra var(--t-lento) var(--salida);
+}
+@keyframes foco-entra { from { opacity: 0; transform: translateX(-28px) scale(.94); } }
+.foco--fijo { border-color: rgb(245 194 48 / .55); }
+.foco__cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); min-width: 0; }
+.foco__titulo { display: flex; align-items: baseline; gap: 14px; min-width: 0; font-size: clamp(20px, 1.5vw, 28px); }
+.foco__titulo .cifras { flex: none; white-space: nowrap; }
+.foco__calle { overflow: hidden; font: 500 .72em/1.2 var(--f-texto); color: var(--texto-2); white-space: nowrap; text-overflow: ellipsis; }
+
+/* Rejilla: el estado a todo lo ancho; debajo, la bahía y las medidas */
+.foco__cuerpo {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  grid-template-areas: "estado estado" "bahia medida" "bahia medidor" "bahia decide";
+  column-gap: clamp(20px, 2.4vw, 44px); row-gap: clamp(10px, 1.6vh, 18px);
+}
+.foco__datos { display: contents; }
+.foco__estado {
+  grid-area: estado; font: 600 clamp(44px, 15cqi, 128px)/.95 var(--f-titulo);
+  letter-spacing: -.01em; text-transform: uppercase; transition: color var(--t-rapido) ease;
+}
+.foco__bahia { grid-area: bahia; align-self: start; width: auto; height: clamp(180px, 32vh, 380px); }
+.foco__medida { grid-area: medida; display: grid; gap: 2px; align-self: end; }
+.foco__mide { font: 600 clamp(14px, .95vw, 17px)/1.2 var(--f-texto); color: var(--texto-3); }
+.foco__cm { font-size: clamp(32px, 8cqi, 64px); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.medidor--foco { grid-area: medidor; gap: 8px; }
+.medidor--foco .medidor__barra { height: 10px; border-radius: 5px; }
+.medidor--foco .medidor__valor { border-radius: 5px; clip-path: inset(0 calc(100% - var(--v, 0%)) 0 0 round 5px); }
+.medidor--foco .medidor__umbral { top: -7px; bottom: -7px; width: 3px; margin-left: -1.5px; }
+.medidor--foco .medidor__escala { height: 16px; font-size: 14px; }
+.medidor--foco .medidor__escala span:nth-child(2) { translate: -50% 0; color: var(--amarillo); }
+.foco__decide { grid-area: decide; align-self: start; font: 500 15px/1.4 var(--f-texto); color: var(--texto-2); }
+.foco__decide .cifras { color: var(--texto); font-weight: 600; }
+
+/* La bahía en U, vista desde arriba: amarilla porque es la plaza física.
+   Libre: el punto verde que late. Ocupada: el coche entra desde arriba. Sin dato: un hueco discontinuo. */
+.foco__u { fill: none; stroke: var(--amarillo); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.foco__libre, .foco__coche, .foco__sin {
+  opacity: 0; transform-box: fill-box; transform-origin: center;
+  transition: opacity var(--t-medio) ease, transform var(--t-lento) var(--salida);
+}
+.foco__punto { fill: var(--libre); }
+.foco__halo { fill: var(--libre); transform-box: fill-box; transform-origin: center; animation: latido 2.4s var(--salida) infinite; }
+.foco__coche { fill: var(--ocupada); transform: translateY(-115%); }
+.foco__sin { fill: none; stroke: var(--sin-dato); stroke-width: 4; stroke-dasharray: 10 8; }
+.foco--libre .foco__libre, .foco--sin .foco__sin { opacity: 1; }
+.foco--ocupada .foco__coche { opacity: 1; transform: none; }
+
+/* ---------- Controles: aparecen al mover el ratón o al tabular ---------- */
+.dock {
+  position: absolute; z-index: 6; left: 16px; right: 16px; bottom: 20px; width: fit-content; margin-inline: auto;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px;
+  background: var(--marino); border: 1px solid var(--borde-fuerte); border-radius: 16px; box-shadow: var(--sombra-2);
+  opacity: 0; transform: translateY(12px); pointer-events: none;
+  transition: opacity var(--t-medio) var(--salida), transform var(--t-medio) var(--salida);
+}
+.dock--visible, .dock:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+.dock__boton {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 12px;
+  border: 0; border-radius: 10px; background: none; color: var(--texto-2);
+  font: 600 13px/1 var(--f-texto); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--t-rapido) ease, color var(--t-rapido) ease;
+}
+.dock__boton:hover { background: var(--sup-2); color: var(--texto); }
+.dock__boton[aria-pressed="true"] { background: var(--sup-3); color: var(--texto); }   /* encendido: blanco roto, nunca verde */
+.dock__boton[aria-pressed="true"] kbd { border-color: rgb(246 247 244 / .4); color: var(--texto); }
+.dock__boton--volver { position: relative; margin-left: 9px; padding-right: 12px; }
+.dock__boton--volver::before { content: ""; position: absolute; left: -7px; top: 8px; bottom: 8px; width: 1px; background: var(--borde-fuerte); }
+
+/* ---------- Avisos breves (tecla pulsada): abajo, encima de los controles ---------- */
+.avisos-pitch {
+  position: absolute; z-index: 7; bottom: 88px; left: 16px; right: 16px;
+  display: grid; justify-items: center; gap: 8px; pointer-events: none;
+}
+.avisos-pitch__aviso {
+  padding: 10px 18px; border: 1px solid var(--borde-fuerte); border-radius: 999px; background: var(--sup-2);
+  box-shadow: var(--sombra-2); font: 600 15px/1.2 var(--f-texto); white-space: nowrap;
+  animation: entra var(--t-medio) var(--salida);
+}
+
+/* ---------- QR en grande, sobre el plano en vivo ---------- */
+.qr-grande {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 48px;
+  background: rgb(10 20 34 / .88); animation: aparece var(--t-medio) ease;
+}
+@keyframes aparece { from { opacity: 0; } }
+.qr-grande__contenido {
+  display: grid; grid-template-columns: auto minmax(0, 560px); align-items: center; gap: clamp(32px, 4vw, 72px);
+  animation: entra var(--t-lento) var(--salida);
+}
+.qr-grande__codigo { width: min(46vh, 30vw, 460px); height: auto; border-radius: 20px; box-shadow: var(--sombra-2); }
+.qr-grande__texto { display: grid; gap: var(--e-4); }
+.qr-grande__titulo { font-size: clamp(36px, 3.4vw, 64px); line-height: 1.05; letter-spacing: -.015em; }
+.qr-grande__sub { font-size: clamp(18px, 1.3vw, 24px); line-height: 1.4; color: var(--texto-2); }
+.qr-grande__url { margin-top: var(--e-2); font-size: clamp(18px, 1.3vw, 26px); font-weight: 600; overflow-wrap: anywhere; }
+.qr-grande__aviso { max-width: 44ch; font-size: 15px; line-height: 1.45; color: var(--texto-3); }
+.qr-grande__cerrar { position: absolute; top: 24px; right: 24px; width: 48px; height: 48px; }
+
+/* ---------- Atajos de teclado ---------- */
+.ayuda-pitch {
+  position: fixed; inset: 0; z-index: 21; display: grid; place-items: center; padding: 24px;
+  background: rgb(10 20 34 / .72); animation: aparece var(--t-medio) ease;
+}
+.ayuda-pitch__caja {
+  display: grid; justify-items: start; gap: var(--e-5); width: min(560px, 100%); padding: 32px;
+  background: var(--marino); border: 1px solid var(--borde-fuerte); border-radius: var(--r-l); box-shadow: var(--sombra-2);
+  animation: entra var(--t-medio) var(--salida);
+}
+.ayuda-pitch__titulo { font-size: 24px; }
+.ayuda-pitch__lista { display: grid; width: 100%; margin: 0; }
+.ayuda-pitch__lista > div {
+  position: relative; display: grid; grid-template-columns: 56px 1fr; align-items: center; padding: 11px 0;
+}
+.ayuda-pitch__lista > div::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+  border: 1px solid var(--borde); border-top: 0; border-radius: 0 0 3px 3px;
+}
+.ayuda-pitch__lista dd { margin: 0; color: var(--texto-2); }
+.ayuda-pitch__lista kbd { min-width: 30px; height: 30px; font-size: 14px; }
+
+.sin-js {
+  position: fixed; left: 50%; bottom: 24px; z-index: 30; translate: -50% 0; padding: 12px 16px;
+  border: 1px solid var(--borde-fuerte); border-radius: 12px; background: var(--sup-2);
+}
+
+/* ---------- Proyector (desde 1600 px): la letra sube un punto ---------- */
+@media (min-width: 1600px) {
+  .rail__logo { height: 30px; }
+  .rail__barrio, .real__sub, .foco__decide { font-size: 16px; }
+  .kpi__nota, .tablero-kpi__pie, .qr-rail__url { font-size: 15px; }
+  .escena__honesto { top: 24px; right: 28px; font-size: 15px; }
+  .formula { width: 480px; font-size: 16px; }
+  .formula__nota, .formula__fuente { font-size: 14.5px; }
+  .pagina-pitch .pm { scale: 1.5; }
+}
+
+/* ---------- Pantallas bajas (portátil a 1280 × 720): el tablero se aprieta ---------- */
+@media (max-height: 860px) {
+  .rail { gap: 12px; }
+  .real { gap: var(--e-2); padding: var(--e-3) var(--e-4); }
+  .qr-rail { padding: var(--e-2); }
+  .qr-rail__codigo { width: 72px; }
+  .kpi__nota { font-size: 13px; }
+}
+
+@media (max-height: 760px) {
+  .rail { gap: 10px; padding-block: 16px; }
+  .kpi { padding-block: 10px; }
+  .qr-rail__codigo { width: 64px; }
+}
+
+/* Por debajo de 900 px no es su sitio, pero no se rompe: el tablero arriba y el plano debajo */
+@media (max-width: 899px) {
+  .pagina-pitch { height: auto; overflow: auto; }
+  .pitch { grid-template-columns: 1fr; grid-template-rows: auto 80vh; height: auto; }
+  .rail { border-right: 0; border-bottom: 1px solid var(--borde); }
+  .formula { left: 0; width: 100%; }
+  .formula--arriba { bottom: auto; top: 100%; }
+  .foco { left: 16px; right: 16px; width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foco { animation: none; }                              /* encuadre directo, sin escalar */
+  .foco__coche { transform: none; }
+  .foco__halo { animation: none; opacity: .22; transform: scale(1.9); }
+}

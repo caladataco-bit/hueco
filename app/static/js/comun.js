@@ -36,7 +36,17 @@ window.Hueco = window.Hueco || {};
   Hueco.util = { metros, escapar, partirCalle, slug, estadoVisual };
 
   // ---------- Dígitos que ruedan ----------
-  // Cada cifra es una tira 0-9 que se desplaza; las celdas se emparejan desde la derecha
+  // Cada cifra es una tira 0-9 que se desplaza; las celdas se emparejan desde la derecha.
+  // Los separadores de un número ya formateado («1.234», «12,4») van en su propia celda, quietos.
+  const CIFRA = /^[\d.,  ]*\d[\d.,  ]*$/;   // dígitos y separadores (también los espacios finos)
+  const esDigito = (c) => c >= "0" && c <= "9";
+  function celdaSigno(signo) {
+    const celda = document.createElement("span");
+    celda.className = "digitos__signo";
+    celda.setAttribute("aria-hidden", "true");
+    celda.textContent = signo;
+    return celda;
+  }
   function celdaDigito(digito) {
     const celda = document.createElement("span");
     celda.className = "digitos__celda";
@@ -59,8 +69,8 @@ window.Hueco = window.Hueco || {};
     }
     el._lector.textContent = texto;
     let suelto = el.querySelector(":scope > .digitos__texto");
-    const celdas = [...el.querySelectorAll(":scope > .digitos__celda")];
-    if (!/^\d+$/.test(texto)) {
+    const celdas = [...el.querySelectorAll(":scope > .digitos__celda, :scope > .digitos__signo")];
+    if (!CIFRA.test(texto)) {
       celdas.forEach((c) => c.remove());
       if (!suelto) {
         suelto = el.appendChild(document.createElement("span"));
@@ -71,13 +81,21 @@ window.Hueco = window.Hueco || {};
       return;
     }
     suelto?.remove();
-    while (celdas.length > texto.length) celdas.shift().remove();
-    while (celdas.length < texto.length) {
-      const nueva = celdaDigito(texto[texto.length - celdas.length - 1]);
+    const signos = [...texto];
+    while (celdas.length > signos.length) celdas.shift().remove();
+    while (celdas.length < signos.length) {
+      const signo = signos[signos.length - celdas.length - 1];
+      const nueva = esDigito(signo) ? celdaDigito(signo) : celdaSigno(signo);
       el.insertBefore(nueva, celdas[0] || null);
       celdas.unshift(nueva);
     }
-    celdas.forEach((celda, i) => celda.firstChild.style.setProperty("--d", texto[i]));
+    signos.forEach((signo, i) => {
+      const celda = celdas[i];
+      const digito = esDigito(signo);
+      if (digito && celda.classList.contains("digitos__celda")) celda.firstChild.style.setProperty("--d", signo);
+      else if (!digito && celda.classList.contains("digitos__signo")) celda.textContent = signo;
+      else celda.replaceWith(digito ? celdaDigito(signo) : celdaSigno(signo));   // cambia de tipo: nace en su sitio
+    });
   }
 
   // x-digitos="expresión": la cifra rueda dígito a dígito al cambiar

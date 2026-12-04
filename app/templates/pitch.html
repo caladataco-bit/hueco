@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{# Modo pitch para el proyector (solo el equipo). A la izquierda, el tablero con los KPIs, la plaza física
+   y el QR; a la derecha, el plano de Russafa. Cuando HUE-000 cambia, el plano vuela hasta ella y su ficha
+   sale en grande. La lógica en vivo está en static/js/pitch.js (Alpine + Leaflet). #}
+
+{% set s = supuestos %}
+{% set minutos_ok = s.minutos_vuelta.valor is not none %}
+{% set co2_ok = s.km_vuelta.valor is not none and s.g_co2_km.valor is not none %}
+
+{% block titulo %}{{ t.pitch.titulo_pagina }}{% endblock %}
+{% block descripcion %}{% endblock %}
+
+{% block cabeza %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/css/plano.css">
+  <link rel="stylesheet" href="/static/css/pitch.css">
+{% endblock %}
+
+{% block clase_body %}pagina-pitch{% endblock %}
+{% block atributos_body %}x-data="pitch" :class="claseCuerpo" @keydown.window="tecla($event)" @mousemove.window.throttle.250ms="despertarDock()"{% endblock %}
+
+{% block cuerpo %}
+<div class="pitch">
+  {# ---------- El tablero: cifras, plaza física y QR ---------- #}
+  <aside class="rail" aria-label="{{ t.pitch.libres }}, {{ t.pitch.minutos }}, {{ t.pitch.co2 }}">
+    <header class="rail__cabeza">
+      <img class="rail__logo" src="/marca/marca_hueco_oscuro.svg" alt="HUECO" width="116" height="26">
+      <div class="rail__lugar">
+        <span class="rail__barrio">{{ t.pitch.barrio }}</span>
+        <span class="pildora" :class="conectado && 'pildora--vivo'" role="status">
+          <span class="pildora__punto" aria-hidden="true"></span>
+          <span x-text="conectado ? t.en_vivo : t.reconectando">{{ t.comun.en_vivo }}</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="tablero-kpi">
+      {# Plazas libres: dato en vivo, pero casi todas son simuladas (y se dice) #}
+      <section class="kpi kpi--libres" aria-labelledby="kpi-libres">
+        <div class="kpi__cabeza">
+          <h2 class="kpi__nombre" id="kpi-libres">{{ t.pitch.libres }}</h2>
+          <span class="etiqueta-sim">{{ t.pitch.simulado }}</span>
+        </div>
+        <p class="kpi__valor">
+          <span class="kpi__cifra kpi__cifra--libres" x-digitos="libres">{{ resumen.libres }}</span>
+          <span class="kpi__de" x-text="textoTotal">{{ t.js.de_total | replace('{total}', resumen.total) }}</span>
+        </p>
+        <p class="kpi__nota" x-text="notaLibres"></p>
+      </section>
+
+      {# Minutos ahorrados: estimado. La fórmula sale al pasar, al enfocar o con la tecla F #}
+      <section class="kpi kpi--estimado" tabindex="0" aria-labelledby="kpi-minutos" aria-describedby="formula-minutos">
+        <div class="kpi__cabeza">
+          <h2 class="kpi__nombre" id="kpi-minutos">{{ t.pitch.minutos }}</h2>
+          <span class="etiqueta-sim">{{ t.pitch.estimado }}</span>
+          <svg class="kpi__fx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+        </div>
+        <p class="kpi__valor">
+          {% if minutos_ok %}
+          <span class="kpi__cifra" x-digitos="textoMinutos">0</span><span class="kpi__unidad">{{ t.pitch.min }}</span>
+          {% else %}
+          <span class="kpi__cifra kpi__cifra--falta" aria-hidden="true">—</span><span class="kpi__falta">{{ t.pitch.falta }}</span>
+          {% endif %}
+        </p>
+        <div class="formula formula--arriba" id="formula-minutos" role="tooltip">
+          <p class="formula__ecuacion"><b>{{ t.pitch.minutos }}</b> <span class="formula__op">=</span> {{ t.pitch.vueltas }} <span class="formula__op">×</span> {{ t.pitch.terminos.minutos_vuelta }}</p>
+          <p class="formula__cuenta">
+            <span class="formula__op">=</span> <span class="cifras" x-text="fmtEntero(vueltas)">0</span>
+            <span class="formula__op">×</span>
+            {% if minutos_ok %}<span class="cifras" x-text="fmtSupuesto('minutos_vuelta')"></span>
+            <span class="formula__op">=</span> <span class="cifras"><span x-text="textoMinutos"></span> {{ t.pitch.min }}</span>
+            {% else %}{{ t.pitch.pendientes.minutos_vuelta | pendientes }}{% endif %}
+          </p>
+          <p class="formula__nota">{{ t.pitch.vueltas_explica }}</p>
+          {% if s.minutos_vuelta.fuente %}<p class="formula__fuente">{{ t.pitch.fuente | replace('{fuente}', s.minutos_vuelta.fuente) }}</p>{% endif %}
+        </div>
+      </section>
+
+      {# CO₂ evitado: estimado, con la misma fórmula que la landing #}
+      <section class="kpi kpi--estimado" tabindex="0" aria-labelledby="kpi-co2" aria-describedby="formula-co2">
+        <div class="kpi__cabeza">
+          <h2 class="kpi__nombre" id="kpi-co2">{{ t.pitch.co2 }}</h2>
+          <span class="etiqueta-sim">{{ t.pitch.estimado }}</span>
+          <svg class="kpi__fx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>
+        </div>
+        <p class="kpi__valor">
+          {% if co2_ok %}
+          <span class="kpi__cifra" x-digitos="textoCo2">0</span><span class="kpi__unidad">{{ t.pitch.kg }}</span>
+          {% else %}
+          <span class="kpi__cifra kpi__cifra--falta" aria-hidden="true">—</span><span class="kpi__falta">{{ t.pitch.falta }}</span>
+          {% endif %}
+        </p>
+        <div class="formula formula--abajo" id="formula-co2" role="tooltip">
+          <p class="formula__ecuacion"><b>{{ t.pitch.co2 }}</b> <span class="formula__op">=</span> {{ t.pitch.vueltas }} <span class="formula__op">×</span> {{ t.pitch.terminos.km_vuelta }} <span class="formula__op">×</span> {{ t.pitch.terminos.g_co2_km }}</p>
+          <p class="formula__cuenta">
+            <span class="formula__op">=</span> <span class="cifras" x-text="fmtEntero(vueltas)">0</span>
+            {% for clave in ("km_vuelta", "g_co2_km") %}
+            <span class="formula__op">×</span>
+            {% if s[clave].valor is not none %}<span class="cifras" x-text="fmtSupuesto('{{ clave }}')"></span>{% else %}{{ t.pitch.pendientes[clave] | pendientes }}{% endif %}
+            {% endfor %}
+            {% if co2_ok %}<span class="formula__op">=</span> <span class="cifras"><span x-text="textoCo2"></span> {{ t.pitch.kg }}</span>{% endif %}
+          </p>
+          <p class="formula__nota">{{ t.pitch.vueltas_explica }}</p>
+          {% for clave in ("km_vuelta", "g_co2_km") %}{% if s[clave].fuente %}
+          <p class="formula__fuente">{{ t.pitch.terminos[clave] }} · {{ t.pitch.fuente | replace('{fuente}', s[clave].fuente) }}</p>
+          {% endif %}{% endfor %}
+        </div>
+      </section>
+
+      <p class="tablero-kpi__pie">
+        <span x-text="textoContando"></span> ·
+        <span class="tablero-kpi__vueltas" x-digitos="vueltas">0</span>
+        <span x-text="textoAparcamientos"></span>
+      </p>
+    </div>
+
+    {# La plaza física: siempre a la vista; con un clic (o R) se queda en grande #}
+    <button class="real" type="button" @click="alternarFoco()" :aria-pressed="focoFijo.toString()">
+      <span class="real__fila">
+        <span class="real__marca" :class="`real__marca--${estadoFisica}`" aria-hidden="true"></span>
+        <span class="real__id cifras">{{ sensor_fisico }}</span>
+        <span class="real__sub"><span>{{ t.pitch.fisico }}</span><span x-show="fisica" x-text="fisica?.calle"></span></span>
+      </span>
+      <span class="real__fila real__fila--estado">
+        <span class="real__estado" :class="`real__estado--${estadoFisica}`" x-text="textoEstadoFisica">—</span>
+        <span class="real__cm cifras" x-text="cmTexto">—</span>
+        <span class="estado-placa" :class="claseEstadoPlaca"><i aria-hidden="true"></i><span x-text="textoPlaca"></span></span>
+      </span>
+    </button>
+
+    <div class="qr-rail">
+      <img class="qr-rail__codigo" src="/qr/mapa.svg" width="112" height="112" alt="QR: {{ url_mapa }}">
+      <div class="qr-rail__texto">
+        <p class="qr-rail__titulo">{{ t.pitch.qr }}</p>
+        <p class="qr-rail__url cifras">{{ url_corta }}</p>
+        {% if solo_local %}<p class="qr-rail__aviso">{{ t.mapa.qr_local }}</p>{% endif %}
+      </div>
+    </div>
+  </aside>
+
+  {# ---------- El plano ---------- #}
+  <main class="escena" :class="focoAbierto && 'escena--foco'">
+    <div class="escena__plano" x-ref="lienzo" role="region" aria-label="{{ t.pitch.plano }}"></div>
+    <p class="escena__honesto" x-text="textoHonesto"></p>
+
+    {# La ficha de la plaza real: sale en el mismo instante del cambio; el vuelo va detrás #}
+    <section class="foco" x-show="focoAbierto" x-cloak x-transition:leave.opacity.duration.250ms aria-labelledby="foco-titulo"
+             :class="[`foco--${estadoFisica}`, focoFijo ? 'foco--fijo' : ''].join(' ')">
+      <header class="foco__cabeza">
+        <h2 class="foco__titulo" id="foco-titulo">
+          <span class="cifras">{{ sensor_fisico }}</span>
+          <span class="foco__calle" x-text="fisica?.calle"></span>
+        </h2>
+        <span class="estado-placa" :class="claseEstadoPlaca"><i aria-hidden="true"></i><span x-text="textoPlaca"></span></span>
+      </header>
+      <div class="foco__cuerpo">
+        <svg class="foco__bahia" viewBox="0 0 240 320" aria-hidden="true">
+          <path class="foco__u" d="M30 6 V268 Q30 298 60 298 H180 Q210 298 210 268 V6"/>
+          <g class="foco__libre">
+            <circle class="foco__halo" cx="120" cy="196" r="30"/>
+            <circle class="foco__punto" cx="120" cy="196" r="30"/>
+          </g>
+          <rect class="foco__coche" x="56" y="30" width="128" height="244" rx="26"/>
+          <rect class="foco__sin" x="84" y="160" width="72" height="72" rx="14"/>
+        </svg>
+        <div class="foco__datos">
+          <p class="foco__estado" x-text="textoEstadoFisica"></p>
+          <div class="foco__medida">
+            <span class="foco__mide">{{ t.pitch.mide }}</span>
+            <span class="foco__cm cifras" x-text="cmTexto">—</span>
+          </div>
+          <div class="medidor medidor--foco" aria-hidden="true">
+            <div class="medidor__barra">
+              <span class="medidor__valor" :style="{ '--v': anchoMedida + '%' }"></span>
+              <span class="medidor__umbral" style="left: {{ umbral_pct }}%"></span>
+            </div>
+            <div class="medidor__escala cifras"><span>0</span><span style="left: {{ umbral_pct }}%">{{ umbral_cm }}</span><span>{{ escala_cm }} cm</span></div>
+          </div>
+          <p class="foco__decide">{{ t.pitch.decide }} · <span class="cifras" x-text="lineaProtocolo"></span></p>
+        </div>
+      </div>
+    </section>
+
+    {# Controles: aparecen al mover el ratón o con el tabulador; todo tiene su tecla #}
+    <nav class="dock" :class="dockVisible && 'dock--visible'" aria-label="{{ t.pitch.controles }}"
+         @focusin="dockEnfocado = true" @focusout="dockEnfocado = false">
+      <button class="dock__boton" type="button" @click="alternarFormulas()" :aria-pressed="formulas.toString()">
+        <span x-text="formulas ? t.formulas_si : t.formulas_no"></span><kbd>F</kbd>
+      </button>
+      <button class="dock__boton" type="button" @click="abrir('qrGrande')"><span x-text="t.qr"></span><kbd>Q</kbd></button>
+      <button class="dock__boton" type="button" @click="alternarZoom()" :aria-pressed="zoomAuto.toString()"><span x-text="t.zoom"></span><kbd>Z</kbd></button>
+      <button class="dock__boton" type="button" @click="alternarFoco()" :aria-pressed="focoFijo.toString()"><span x-text="t.foco"></span><kbd>R</kbd></button>
+      <button class="dock__boton" type="button" @click="reiniciarCuenta()"><span x-text="t.reiniciar"></span><kbd>0</kbd></button>
+      <button class="dock__boton" type="button" @click="alternarPantalla()"><span x-text="pantallaCompleta ? t.pantalla_salir : t.pantalla"></span><kbd>P</kbd></button>
+      <a class="dock__boton" href="?lang={{ 'en' if lang == 'es' else 'es' }}" lang="{{ 'en' if lang == 'es' else 'es' }}"><span x-text="t.otro_idioma"></span><kbd>L</kbd></a>
+      <button class="dock__boton" type="button" @click="abrir('ayuda')"><span x-text="t.ayuda"></span><kbd>?</kbd></button>
+      <a class="dock__boton dock__boton--volver" href="/admin">{{ t.pitch.volver }}</a>
+    </nav>
+
+    <div class="avisos-pitch" aria-live="polite">
+      <template x-for="a in avisos" :key="a.n"><p class="avisos-pitch__aviso" x-text="a.texto"></p></template>
+    </div>
+  </main>
+</div>
+
+{# QR en grande, sobre el plano en vivo (que se sigue moviendo detrás, apagado) #}
+<div class="qr-grande" x-show="qrGrande" x-cloak role="dialog" aria-modal="true" aria-labelledby="qr-grande-titulo"
+     @click.self="cerrar('qrGrande')" x-ref="qrGrande">
+  <div class="qr-grande__contenido" @click.self="cerrar('qrGrande')">
+    <img class="qr-grande__codigo" src="/qr/mapa.svg" width="440" height="440" alt="QR: {{ url_mapa }}">
+    <div class="qr-grande__texto">
+      <h2 class="qr-grande__titulo" id="qr-grande-titulo">{{ t.pitch.qr_grande }}</h2>
+      <p class="qr-grande__sub">{{ t.pitch.qr_grande_sub }}</p>
+      <p class="qr-grande__url cifras">{{ url_corta }}</p>
+      {% if solo_local %}<p class="qr-grande__aviso">{{ t.mapa.qr_local }}</p>{% endif %}
+    </div>
+  </div>
+  <button class="boton-icono qr-grande__cerrar" type="button" @click="cerrar('qrGrande')" aria-label="{{ t.pitch.cerrar }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+</div>
+
+{# Atajos de teclado #}
+<div class="ayuda-pitch" x-show="ayuda" x-cloak role="dialog" aria-modal="true" aria-labelledby="ayuda-titulo"
+     @click.self="cerrar('ayuda')" x-ref="ayuda">
+  <div class="ayuda-pitch__caja">
+    <h2 class="ayuda-pitch__titulo" id="ayuda-titulo">{{ t.pitch.atajos }}</h2>
+    <dl class="ayuda-pitch__lista">
+      {% for tecla, que in t.pitch.teclas %}<div><dt><kbd>{{ tecla }}</kbd></dt><dd>{{ que }}</dd></div>{% endfor %}
+    </dl>
+    <button class="boton boton--claro boton--bajo" type="button" @click="cerrar('ayuda')">{{ t.pitch.cerrar }}</button>
+  </div>
+</div>
+
+<p class="solo-lectores" aria-live="assertive" x-text="anuncio"></p>
+<noscript><p class="sin-js">{{ t.pitch.sin_js }}</p></noscript>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="config-pitch">{{ config_js | tojson }}</script>
+<script src="/static/vendor/leaflet/leaflet.js" defer></script>
+<script src="/static/js/tiempo-real.js" defer></script>
+<script src="/static/js/comun.js" defer></script>
+<script src="/static/js/pitch.js" defer></script>
+<script src="/static/vendor/alpine/alpine.min.js" defer></script>
+{% endblock %}

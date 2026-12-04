@@ -195,6 +195,16 @@ components:
     textColor: "{colors.blanco-roto}"
     rounded: "{rounded.s}"
     padding: "1px 6px"
+  ficha-pitch:
+    backgroundColor: "{colors.marino}"
+    textColor: "{colors.blanco-roto}"
+    rounded: "{rounded.l}"
+    padding: "40px"
+  formula-pitch:
+    backgroundColor: "{colors.superficie-2}"
+    textColor: "{colors.texto-2}"
+    rounded: "16px"
+    padding: "18px 20px"
 ---
 
 # Design System: HUECO
@@ -273,6 +283,12 @@ La landing añade cinco pasos y no usa ninguno más:
 - **Nota** (Inter 400, 13 px; 1,5; tinta 3): pies de figura, avisos de «de ejemplo» y créditos.
 - **Cifra** (JetBrains Mono 600, 28 px; −0,02 em): las plazas libres de la franja en vivo y los números de los ODS.
 
+El modo pitch (proyector) añade tres pasos, fluidos con la pantalla:
+- **Pitch cifra** (JetBrains Mono 600, de 80 a 120 px; 1; −0,04 em): las plazas libres, en verde. Los minutos y el CO₂ estimados van en la misma Mono hasta 56 px, en blanco roto, y la distancia de la ficha hasta 64 px.
+- **Pitch estado** (Poppins 600, el 15 % del ancho de la ficha, de 44 a 128 px; 0,95; mayúsculas): LIBRE, OCUPADA o SIN DATO en la ficha de HUE-000, del color de su estado.
+- **Pitch QR** (Poppins 600, de 36 a 64 px; 1,05): el titular del QR grande.
+Los nombres de las cifras van en Inter 600 de 16 a 20 px, en tinta 2.
+
 Dentro de los apartados, los subtítulos son **Title** (16 px), el texto **Body** (16 px), lo secundario 14 px y las etiquetas 12 px. Los textos dentro de las ilustraciones (el rótulo del umbral, la pantalla del móvil) escalan con su dibujo.
 
 ### Named Rules
@@ -289,6 +305,8 @@ Desde 900 px, una columna de 400 px a la izquierda con lo mismo y el QR fijo aba
 El ritmo es de múltiplos de 4 (4, 8, 12, 16, 24, 32 y 48 px): grupos apretados dentro de una tarjeta, 24 px entre bloques del panel. Las capas flotantes sobre el mapa (avisos, controles) respetan la hoja: el encuadre del mapa descuenta su altura visible.
 
 El panel de administración usa el mismo plano como mesa de trabajo. En escritorio lleva una barra de 64 px, un raíl de pestañas de 84 px (icono SVG y rótulo), un dock de 420 px con la pestaña activa y el plano en el resto. Por debajo de 1280 px el raíl baja a 80 px y el dock a 372 px. El dock se desplaza por dentro; la página no. Por debajo de 900 px todo se apila: barra fija de 56 px, plano de 42 dvh (mínimo 260 px), pestañas en una fila desplazable que se queda fija bajo la barra, y el contenido de la pestaña debajo. La barra del móvil se queda con el icono, la píldora de la placa y Salir, y la de alertas vuelve en cuanto hay una abierta.
+
+El modo pitch (`/admin/pitch`) ocupa la pantalla entera y no se desplaza. Un raíl del 29 % del ancho (de 380 a 560 px) lleva el tablero arriba y, abajo, la plaza física y el QR; el plano va a sangre en el resto. Está pensado para 1920 × 1080: desde 1600 px la letra sube un punto y los puntos del plano crecen ×1,5 (×1,3 por debajo). Por debajo de 860 px de alto el raíl se aprieta, y aguanta hasta 1280 × 720. Los controles flotan abajo, centrados, y se esconden con el cursor a los 3 s sin mover el ratón.
 
 La landing va en una columna de 1200 px como máximo, con márgenes de 20 a 56 px y la barra fija de 64 px (56 px en el móvil, donde el botón se queda en «Piloto»). La portada va a dos columnas desde 960 px: texto a la izquierda y la fila de plazas a la derecha. Desde 1100 px el expediente se parte en un índice fijo de 200 px a la izquierda y los apartados a la derecha; por debajo, el índice es una caja al principio. Los apartados se separan de 72 a 128 px y cada cabecera lleva encima la U plana. En «Cómo funciona» los tres pasos van en fila desde 880 px; en el móvil se apilan y el botón «Aparca un coche» flota abajo mientras se ve la cadena.
 
@@ -384,10 +402,19 @@ Las piezas de `/`, de arriba abajo:
 - **Equipo (06):** iniciales en un cuadrado discontinuo del radio del icono (las fotos son `[FOTO: …]`).
 - **Solicita un piloto (07):** formulario en una tarjeta de superficie-1. Al enviarlo, el formulario se sustituye por «Solicitud recibida», con el icono, y el foco va ahí.
 
+### Modo pitch: el plano de cine
+La vista para el proyector. Se maneja con el teclado mientras la otra mano está sobre el sensor.
+- **Tablero:** tres filas separadas por la U plana. Plazas libres en **Pitch cifra** verde, con «de 48», la etiqueta «Simulado» y la nota de qué cuenta. Minutos ahorrados y CO₂ evitado, con la etiqueta «Estimado» y un icono de información dibujado. Debajo, «Contando desde las 18:42 · 37 aparcamientos».
+- **Fórmula:** tarjeta flotante a la derecha de su fila, sobre el plano (superficie-2, 16 px, borde al 18 %, sombra flotante). Sale al pasar, al enfocar la fila o con F. Con F salen las dos: la de minutos crece hacia arriba y la del CO₂ hacia abajo, así no se pisan. Lleva la ecuación, la cuenta con los números de ahora y la nota de qué se supone. Si falta un supuesto, la cifra es «—» con «Falta un supuesto» y la fórmula enseña su `[PENDIENTE: …]`.
+- **Plaza física:** botón-tarjeta en superficie-1 con el punto del plano (anillo amarillo), el ID en Mono, la calle, el estado en Poppins mayúsculas de su color, la distancia y la píldora de la placa. Un clic o R la deja fija; fija, el borde pasa a amarillo.
+- **Ficha grande:** cuando HUE-000 cambia, sale en el mismo instante sobre la mitad derecha del plano (marino, 20 px, borde al 18 %, sombra flotante; 48 % del ancho del plano y como mucho 760 px). Crece desde el lado de la plaza (de 0,94 y 28 px a la izquierda, 600 ms). Lleva el estado en **Pitch estado** a todo lo ancho. Debajo, la bahía en U amarilla de 8 px: libre con el punto verde que late, ocupada con el coche rojo que entra desde arriba, sin dato con un cuadrado discontinuo. Al lado, la medida en Mono, el medidor blanco con la marca amarilla de 40 cm y «Lo decide el sensor · OCUPADA:1». El plano vuela detrás (1,1 s, zoom 19) hasta dejar la plaza al 28 % del ancho, y el resto de plazas baja al 16 % (The Lens Rule). Se recoge sola a los 8 s sin cambios. Con movimiento reducido el encuadre es directo y nada escala.
+- **Controles:** cápsula marino de 16 px abajo, con botones de 40 px y su tecla en un `kbd` Mono. Encendido es superficie-3 con texto blanco roto, nunca verde. Los avisos de tecla son píldoras de superficie-2 justo encima.
+- **QR grande (Q):** sobre el plano en vivo, que sigue moviéndose detrás bajo una capa marino hondo al 88 %. El QR va en blanco a 460 px, con el titular en **Pitch QR** y la dirección en Mono. No lleva foto.
+
 **The Pending-Is-Visible Rule.** Lo que falta (precio, cifras del problema, fotos, roles) se escribe `[PENDIENTE: …]` o `[FOTO: …]`. Se pinta como una marca de borde discontinuo blanco roto al 50 %, esquinas de 6 px y texto blanco roto en Inter 600. Nunca un número de relleno ni un «lorem». Cada ilustración con cifras lleva su nota («cifras de ejemplo»).
 
 ### Fotos
-Solo fotos cenitales de aparcamientos, desaturadas, con una capa marino al 50 %, que sube al 68 % cuando se pintan marcas encima. Las marcas dibujadas sobre una foto son de ejemplo y el pie lo dice. Cada foto que se publica lleva su procedencia (origen, licencia, recorte y procesado) en `app/static/img/LEEME.md`.
+Solo fotos cenitales de aparcamientos, desaturadas, con una capa marino al 50 %, que sube al 68 % cuando se pintan marcas encima. Las marcas dibujadas sobre una foto son de ejemplo y el pie lo dice. Cada foto que se publica lleva su procedencia (origen, licencia, recorte y procesado) en `app/static/img/LEEME.md`. Solo se usa una foto cuando hace falta: el modo pitch no lleva ninguna.
 
 ## Do's and Don'ts
 
@@ -401,6 +428,7 @@ Solo fotos cenitales de aparcamientos, desaturadas, con una capa marino al 50 %,
 - **Do** poner la etiqueta «Simulado» en cada cifra del panel que cuente plazas simuladas, y decir qué cuenta («47 plazas simuladas y HUE-000 (virtual)»).
 - **Do** usar blanco roto para la acción principal de la landing («Solicita un piloto»): no lleva a una plaza libre.
 - **Do** marcar lo que falta con `[PENDIENTE: …]` y explicar cada ilustración con una nota.
+- **Do** enseñar la fórmula de cada cifra estimada (al pasar, al enfocar o con F) y escribir «Falta un supuesto» mientras falte un dato con fuente.
 
 ### Don't:
 - **Don't** añadir colores fuera de los seis de la marca ni grises neutros.

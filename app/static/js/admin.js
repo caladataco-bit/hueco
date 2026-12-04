@@ -54,7 +54,7 @@
     id: "el ID", calle: "la calle", lat: "la latitud", lng: "la longitud", estado: "el estado",
     ayuntamiento: "el ayuntamiento", nombre: "el nombre", email: "el correo", telefono: "el teléfono",
     plazas_estimadas: "las plazas estimadas", notas: "las notas", minutos: "los minutos",
-    velocidad: "la velocidad", comando: "el carácter",
+    velocidad: "la velocidad", comando: "el carácter", distancia_cm: "la distancia",
   };
   async function api(metodo, ruta, cuerpo) {
     let respuesta;
@@ -786,6 +786,18 @@
             this.avisarError(e);
           } finally {
             setTimeout(() => { this.buscandoPlaca = false; }, 1500);
+          }
+        },
+
+        // Mano virtual (solo con la placa virtual): lo que «mide» su sensor; null = coches automáticos.
+        // La lee del servidor, así que también se ve si se ha cambiado desde el modo pitch (tecla M).
+        get mano() { return this.conexion?.mano_cm ?? null; },
+        async ponerMano(cm) {
+          try {
+            await api("POST", "/admin/api/placa/virtual", { distancia_cm: cm });
+            this.conexion = { ...this.conexion, mano_cm: cm };
+          } catch (e) {
+            this.avisarError(e);
           }
         },
 

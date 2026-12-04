@@ -33,7 +33,7 @@ Sin cámaras ni obras: un sensor por plaza, en el suelo, dentro de una carcasa p
 - 48 plazas sobre calles reales de Russafa (OpenStreetMap): 47 simuladas y 1 física (HUE-000, Carrer de Cadis).
 - Tiempo real por WebSocket; historial sintético de 14 días (marcado como simulado).
 - Bilingüe ES/EN (el pitch es en inglés).
-- Stack fijado: FastAPI + Jinja + Alpine.js + Leaflet + Chart.js, sin Node ni compilación; dependencias en `app/static/vendor/`.
+- Stack fijado: FastAPI + Jinja + Alpine.js + Leaflet, con las gráficas en SVG/CSS propio (el encargo decía «Chart.js o similar»), sin Node ni compilación; dependencias en `app/static/vendor/`.
 - Sin Arduino entra la placa virtual, siempre etiquetada «VIRTUAL»/«simulado»; la plaza física solo dice «EN DIRECTO» con el handshake OK.
 
 ## Brand Commitments

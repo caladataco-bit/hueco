@@ -129,13 +129,33 @@ protocolo y misma lógica, con coches que llegan y se van solos. Siempre sale ma
 **VIRTUAL · datos simulados**, nunca como «en directo». Con `PLACA_MODO=real` en `.env` no se usa
 nunca (sin placa, la plaza sale «sin dato»).
 
+Para ensayar el pitch sin la placa está la **mano virtual**: en el panel (pestaña Arduino) o con la
+tecla **M** en el modo pitch, la placa virtual «mide» 12 cm (tapada) o 200 cm (destapada), como si
+pusieras la mano. «Coches automáticos» la devuelve a su ir y venir. Con el Arduino enchufado
+desaparece: ahí se pone la mano de verdad.
+
+### 3.7 Probar el modo pitch con la placa (antes del día 14)
+
+1. Con la web cerrada, enchufa la placa y ejecuta `python3 run.py placa`: tiene que decir que la
+   placa contesta `ACK;BOARD=HUECO` y dar distancias al pasar la mano.
+2. Arranca con `python3 run.py --lan` (así el QR sirve a los móviles de la misma Wi-Fi) y entra en
+   el panel: <http://127.0.0.1:8000/admin>.
+3. Pulsa **Modo pitch · EN** (se abre en otra pestaña) y luego **P** para la pantalla completa.
+4. La ficha de HUE-000 del tablero tiene que decir **LIVE** (en español, **EN DIRECTO**) y la nota de
+   arriba a la derecha, «Demo: simulated spots, except the physical sensor HUE-000, live.».
+5. Pon la mano a menos de 40 cm del sensor: en menos de un segundo sale la ficha grande con
+   **TAKEN** y el plano vuela al Carrer de Cadis. Quita la mano: **FREE**. A los 8 s sin cambios la
+   ficha se recoge sola (con **R** se queda fija).
+6. Pulsa **0** justo antes de empezar, para que la cuenta de aparcamientos empiece en el pitch.
+
 ## 4. Qué funciona ahora
 
-> Estado: **fase 5 de 6** (backend, simulador, conexión con el Arduino, mapa público, panel de administración y landing).
+> Estado: **fase 6 de 6** (backend, simulador, conexión con el Arduino, mapa público, panel de administración, landing y modo pitch).
 
 - <http://127.0.0.1:8000> · **la landing para ayuntamientos**, con el formulario «Solicita un piloto» (ver abajo).
 - <http://127.0.0.1:8000/mapa> · **«Encuentra hueco»**, el mapa público en vivo de Russafa (ver abajo).
 - <http://127.0.0.1:8000/admin> · **panel de administración**, con contraseña (ver abajo).
+- <http://127.0.0.1:8000/admin/pitch?lang=en> · **modo pitch** para el proyector, desde el panel (ver abajo).
 - <http://127.0.0.1:8000/api/docs> · documentación interactiva de la API (puedes probar cada llamada).
 - API: `/api/plazas`, `/api/resumen`, `/api/barrio`, `/api/estado`, `/api/placa`, `/api/calles` (plano de calles).
   Tiempo real: WebSocket `/ws`.
@@ -210,7 +230,8 @@ que enseña.
 - **Resumen**: ocupación de ahora, sensores con señal, rotación, tiempo medio ocupada y el mapa de
   calor de ocupación por día y hora. Abajo, **exportar a CSV** el historial de eventos (eliges los
   días) y los leads; se abren bien con Excel.
-- **Arduino**: la placa en directo (ver 3.3). El plano vuela a HUE-000.
+- **Arduino**: la placa en directo (ver 3.3). El plano vuela a HUE-000. Con la placa virtual,
+  **Mano virtual** tapa o destapa el sensor para ensayar (ver 3.6).
 - **Plazas**: lista y ficha de cada sensor (calle, coordenadas, estado, batería y carga solar
   simuladas, último dato). **Alta**: pulsa «Añadir sensor» y haz clic en el plano, sobre una calle;
   la calle sale sola. También edición y baja.
@@ -226,6 +247,37 @@ que enseña.
 
 Todo lo que sale de plazas simuladas lleva la etiqueta **Simulado**, también la cifra grande de
 ocupación. Sin Arduino, la placa sale como **VIRTUAL** y sus datos no cuentan como reales.
+
+### El modo pitch (proyector)
+
+Desde el panel, **Modo pitch · EN** abre la vista para el proyector (en inglés; con **L** se pasa al
+español). A la izquierda, el tablero:
+- las **plazas libres** ahora (Simulado);
+- los **minutos ahorrados** y el **CO₂ evitado** (Estimado);
+- la ficha de HUE-000 y el QR del mapa.
+
+A la derecha, el plano de Russafa. Cuando HUE-000 cambia, su ficha sale en grande y el plano vuela
+hasta ella. Todo se maneja con el teclado:
+
+| Tecla | Qué hace |
+|---|---|
+| **P** | Pantalla completa |
+| **F** | Enseña las fórmulas de los minutos y del CO₂ (también al pasar el ratón) |
+| **Q** | El QR del mapa en grande, para que el público lo abra |
+| **Z** | Zoom automático a HUE-000 cuando cambia (encendido por defecto) |
+| **R** | Deja la ficha de HUE-000 fija en grande |
+| **0** | Vuelve a contar los aparcamientos desde ahora |
+| **M** | Mano virtual (solo con la placa virtual, para ensayar) |
+| **L** | Cambia de idioma |
+| **?** | Los atajos · **Esc** cierra lo que esté abierto |
+
+Al mover el ratón salen los mismos controles abajo; a los 3 s se esconden, con el cursor.
+
+**Cifras honestas.** Los minutos y el CO₂ son **estimaciones**: salen de los aparcamientos de la
+demo desde que empieza la cuenta y de tres supuestos (minutos por vuelta, km por vuelta y gramos de
+CO₂ por km). Los supuestos se escriben en [`app/kpis.py`](app/kpis.py), **cada uno con su fuente**.
+Mientras estén vacíos, el tablero no da cifra: dice «Falta un supuesto» y la fórmula enseña
+`[PENDIENTE: …]`. La fórmula del CO₂ de la landing usa los mismos.
 
 ### Abrirlo en los móviles (QR)
 
@@ -288,14 +340,15 @@ app/
   sesion.py               sesión del admin (contraseña hasheada, cookie firmada)
   alertas.py              alertas por sensores sin señal
   estadisticas.py         mapa de calor, rotación y tiempo medio (del historial sintético)
+  kpis.py                 KPIs estimados del modo pitch y sus supuestos (con fuente; vacíos = [PENDIENTE])
   leads.py, exportar.py   leads de ayuntamientos (y la validación del formulario de la landing) y CSV
   panel.py                fotos del estado para el tiempo real y el reset de la demo
   rutas/                  API, WebSocket, páginas y QR (admin.py y admin_api.py: el panel)
   i18n.py                 textos de la web en español e inglés
   plantillas.py           Jinja y el filtro que marca los [PENDIENTE: …]
-  templates/              HTML (base.html común, landing.html, mapa.html, admin.html, admin_entrar.html)
-  static/css/             hueco.css (sistema visual común), plano.css (el plano), landing.css, mapa.css y admin.css
-  static/js/              tiempo-real.js (WebSocket con reconexión), comun.js (piezas comunes), landing.js, mapa.js y admin.js
+  templates/              HTML (base.html común, landing.html, mapa.html, admin.html, admin_entrar.html y pitch.html)
+  static/css/             hueco.css (sistema visual común), plano.css (el plano), landing.css, mapa.css, admin.css y pitch.css
+  static/js/              tiempo-real.js (WebSocket con reconexión), comun.js (piezas comunes), landing.js, mapa.js, admin.js y pitch.js
   static/img/             la foto de la landing y su procedencia (LEEME.md)
   static/vendor/          Leaflet, Alpine.js y fuentes, en local (sin CDN)
 assets/brand/             logo e icono (PNG originales y redibujo en SVG), favicon
@@ -322,5 +375,5 @@ run.py                    el comando único
 ## Créditos
 
 Datos del mapa © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licencia ODbL.
-Foto del aparcamiento de la landing: [Pexels](https://www.pexels.com/photo/aerial-night-view-of-urban-parking-lot-29206202/) (licencia de Pexels; detalles en `app/static/img/LEEME.md`).
+Foto del aparcamiento de la landing: Djimmer Koster en [Pexels](https://www.pexels.com/photo/aerial-night-view-of-urban-parking-lot-29206202/) (licencia de Pexels; detalles en `app/static/img/LEEME.md`).
 Tipografías Poppins, Inter y JetBrains Mono (SIL Open Font License). Leaflet (BSD-2-Clause) y Alpine.js (MIT).

@@ -68,13 +68,14 @@ cuenta: solo contesta cuando le preguntas.
   `servicio.py` (puente hilo → bucle asyncio) y `diagnostico.py` (`run.py placa`).
 - `PLACA_MODO`: `auto` (real si está, si no virtual), `real`, `virtual` (tests: nunca toca puertos).
   Origen de los eventos de HUE-000: `arduino` (handshake OK) o `virtual`.
-- Frontend: `app/templates/base.html` (común), `landing.html`, `mapa.html`, `admin.html` y
-  `admin_entrar.html`; `app/static/css/hueco.css` (tokens y componentes comunes, también botones,
-  campos `.campo` y controles `.segmentos`: **seguir `DESIGN.md`** en admin, landing y pitch),
-  `plano.css` (el plano de Leaflet, común), `landing.css`, `mapa.css` y `admin.css`;
-  `app/static/js/tiempo-real.js` (WebSocket con reconexión), `comun.js` (cifras que ruedan,
-  marcadores y plano, comunes), `landing.js` (componente `landing`), `mapa.js` (componente `mapa`)
-  y `admin.js` (componente `admin`).
+- Frontend: `app/templates/base.html` (común), `landing.html`, `mapa.html`, `admin.html`,
+  `admin_entrar.html` y `pitch.html`; `app/static/css/hueco.css` (tokens y componentes comunes, también
+  botones, campos `.campo`, controles `.segmentos`, `.etiqueta-sim` y `mark.pendiente`: **seguir
+  `DESIGN.md`** en admin, landing y pitch), `plano.css` (el plano de Leaflet, común, con la lente
+  `.pm--apagada`), `landing.css`, `mapa.css`, `admin.css` y `pitch.css`;
+  `app/static/js/tiempo-real.js` (WebSocket con reconexión), `comun.js` (cifras que ruedan, también
+  «1.234» y «12,4», marcadores y plano, comunes), `landing.js` (componente `landing`), `mapa.js`
+  (componente `mapa`), `admin.js` (componente `admin`) y `pitch.js` (componente `pitch`).
 - Landing (`/`, `rutas/publico.py`): expediente con portada, índice y 7 apartados. El formulario hace
   `POST /piloto` (JSON con JS → 201/422/429/403; sin JS → 303 a `/?piloto=gracias|error#piloto`).
   Pasa por `leads.validar_solicitud` (las mismas reglas que `landing.js`), la trampa para robots
@@ -82,7 +83,16 @@ cuenta: solo contesta cuando le preguntas.
   hora; solo cuentan los aceptados). Avisa al panel con `leads` y `lead_nuevo`. Las plazas de la foto
   (`PLAZAS_FOTO`, en % de la foto) son de ejemplo; la foto y su procedencia están en `app/static/img/`.
 - `app/plantillas.py`: filtro Jinja `pendientes` que escapa el texto y envuelve cada `[PENDIENTE: …]` o
-  `[FOTO: …]` en `<mark class="pendiente">` (usarlo en todo texto de i18n que pueda llevarlos).
+  `[FOTO: …]` en `<mark class="pendiente">` (usarlo en todo texto de i18n que pueda llevarlos), y filtro
+  `numero(lang)` («1,5» / «1.5»).
+- Modo pitch (`/admin/pitch`, solo con sesión; el panel lo abre con `?lang=en`): raíl con el tablero
+  (libres, minutos y CO₂ estimados), la plaza física y el QR; plano a sangre. Al cambiar HUE-000 sale
+  la ficha grande y el plano vuela (8 s y se recoge; R la fija). Teclas F, Q, Z, R, 0, P, L, M y ?.
+  `app/kpis.py`: supuestos con fuente (`None` = `[PENDIENTE: …]`, nunca una cifra inventada) y la
+  cuenta de aparcamientos de la demo (eventos `ocupada` que no son `historico`, desde `desde`);
+  los usan el pitch (`GET /admin/api/pitch?desde=`) y la fórmula del CO₂ de la landing.
+  Mano virtual para ensayar sin placa: `POST /admin/api/placa/virtual` (`distancia_cm` o `null` =
+  coches automáticos; 409 con el Arduino de verdad), en la pestaña Arduino y con la tecla M.
 - Admin (`/admin`): `sesion.py` (hash scrypt en `.env`, cookie firmada de 12 h, SameSite strict,
   freno de intentos, mismo origen), `rutas/admin.py` (páginas) y `rutas/admin_api.py` (API; las
   rutas que tocan el estado son `async` para correr en el bucle), `alertas.py` (sensores sin señal más
@@ -148,6 +158,11 @@ cuenta: solo contesta cuando le preguntas.
   `dashoffset` de 100 a 0.
 - En la landing, el foco tras un `x-show` va con `despues()` (como en el mapa): con `$nextTick` el
   elemento aún está oculto y el foco se pierde.
+- Para centrar algo absoluto de ancho automático, nada de `left: 50%` + `translate`: el ancho disponible
+  pasa a ser la mitad y el contenido se parte. Usar `left` y `right` con `width: fit-content` y
+  `margin-inline: auto` (los controles y avisos del modo pitch).
+- La ficha grande del pitch escala el estado con el ancho de la ficha (`container-type: inline-size` y
+  unidades `cqi`): «OCUPADA» o «SIN DATO» caben siempre.
 
 ## Estado
 - [x] Repo, `CLAUDE.md` y sketch
@@ -156,7 +171,7 @@ cuenta: solo contesta cuando le preguntas.
 - [x] Fase 3: marca + mapa público «Encuentra hueco»
 - [x] Fase 4: admin (login, resumen, plazas, Arduino en directo, simulador, alertas, leads, CSV)
 - [x] Fase 5: landing (expediente, formulario de piloto → leads, ES/EN)
-- [ ] Fase 6: modo pitch y pulido
+- [x] Fase 6: modo pitch y pulido (sin probar aún con la placa física: README, apartado 3.7)
 
 ## Pendiente de Dani
 Marcados en la web como `[PENDIENTE: …]` o `[FOTO: …]` (textos en `app/i18n.py`):
@@ -164,6 +179,8 @@ Marcados en la web como `[PENDIENTE: …]` o `[FOTO: …]` (textos en `app/i18n.
 - Foto o render de la carcasa.
 - Fotos, roles y apellido de Dani en el equipo.
 - Cifras del problema con su fuente.
-- Valores de la fórmula del CO₂ y supuestos de los KPIs estimados.
+- Supuestos de los KPIs estimados, cada uno con su fuente, en `app/kpis.py` (minutos por vuelta, km por
+  vuelta y g de CO₂ por km): los usan el modo pitch y la fórmula del CO₂ de la landing.
+- Probar el modo pitch con la placa física (README, apartado 3.7) y la URL pública del día 14.
 - Conexión del producto final.
-- Fotógrafo de la foto de Pexels (`app/static/img/LEEME.md`).
+- Comprobar en Pexels que el fotógrafo se escribe «Djimmer Koster» (sale del nombre del archivo descargado).

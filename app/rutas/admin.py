@@ -1,4 +1,4 @@
-"""Páginas del admin: entrar, salir y el panel. Lo que hace el panel está en admin_api.py."""
+"""Páginas del admin: entrar, salir, el panel y el modo pitch. Lo que hace el panel está en admin_api.py."""
 from __future__ import annotations
 
 import asyncio
@@ -7,11 +7,14 @@ import logging
 from fastapi import APIRouter, Form, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from .. import kpis
+from ..i18n import IDIOMAS, TEXTOS, idioma, recordar
 from ..models import ESTADOS_LEAD
 from ..plantillas import plantillas
 from ..seguridad import verificar_password
 from ..sesion import es_admin, iniciar, mismo_origen
 from ..simulador import VELOCIDAD_MAX, VELOCIDAD_MIN
+from .publico import enlace_publico
 
 router = APIRouter(prefix="/admin", include_in_schema=False)
 log = logging.getLogger("hueco.admin")
@@ -48,6 +51,48 @@ def panel(request: Request) -> Response:
     contexto = {"config_js": config_js, "sensor_fisico": ajustes.sensor_fisico_id, "umbral_cm": ajustes.umbral_cm,
                 "montaje": st.placa.montaje, "escala_cm": ESCALA_CM}
     return plantillas.TemplateResponse(request, "admin.html", contexto, headers=CABECERAS)
+
+
+# Textos del mapa que también usa el modo pitch
+CLAVES_JS_PITCH = ("libre", "ocupada", "sin_dato", "libres_n", "de_total", "en_vivo", "reconectando",
+                   "estado_directo", "estado_virtual", "estado_sin_senal", "estado_buscando", "sin_eco",
+                   "honesto_directo", "honesto_virtual", "acercar", "alejar")
+
+
+@router.get("/pitch", response_class=HTMLResponse)
+def pitch(request: Request) -> Response:
+    """Modo pitch: el plano de Russafa a pantalla completa para el proyector (ES/EN; el día 14, en inglés).
+
+    Solo para el equipo: enseña lo mismo que el mapa público, pero a escala de sala, con los KPIs
+    estimados (cada uno con su fórmula) y la plaza física en grande cuando cambia.
+    """
+    if not es_admin(request):
+        return RedirectResponse("/admin/entrar", status.HTTP_303_SEE_OTHER)
+    lang = idioma(request)
+    st = request.app.state
+    textos = TEXTOS[lang]
+    resumen, placa = st.estado.resumen(), st.placa.publico()
+    url_mapa, solo_local = enlace_publico(request, "/mapa")
+    config_js = {
+        "lang": lang,
+        "t": {**{k: textos["js"][k] for k in CLAVES_JS_PITCH}, **textos["pitch_js"]},
+        "barrio": {k: st.barrio[k] for k in ("centro", "zoom", "punto_partida")},
+        "sensor_fisico": st.ajustes.sensor_fisico_id,
+        "umbral_cm": st.ajustes.umbral_cm,   # solo para dibujar la marca: el umbral lo aplica el Arduino
+        "escala_cm": ESCALA_CM,
+        "inicial": {"libres": resumen["libres"], "total": resumen["total"]},
+        "placa": placa,
+        "supuestos": kpis.supuestos_publicos(),
+    }
+    contexto = {
+        "lang": lang, "t": textos, "idiomas": IDIOMAS, "config_js": config_js, "resumen": resumen,
+        "sensor_fisico": st.ajustes.sensor_fisico_id, "umbral_cm": st.ajustes.umbral_cm, "escala_cm": ESCALA_CM,
+        "umbral_pct": round(min(st.ajustes.umbral_cm, ESCALA_CM) / ESCALA_CM * 100, 2),
+        "supuestos": kpis.supuestos_publicos(),
+        "url_mapa": url_mapa, "url_corta": url_mapa.split("://", 1)[-1], "solo_local": solo_local,
+    }
+    respuesta = plantillas.TemplateResponse(request, "pitch.html", contexto, headers=CABECERAS)
+    return recordar(request, respuesta, lang)
 
 
 @router.get("/entrar", response_class=HTMLResponse)

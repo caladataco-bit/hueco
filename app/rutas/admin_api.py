@@ -9,7 +9,7 @@ import asyncio
 import math
 import random
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
@@ -17,7 +17,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlmodel import select
 
-from .. import leads
+from .. import kpis, leads
 from ..arduino.conexion import PlacaNoDisponible
 from ..db import sesion
 from ..estadisticas import calcular_historial, datos_reales
@@ -244,6 +244,41 @@ async def buscar_placa(request: Request) -> dict[str, Any]:
     st = _st(request)
     st.placa.buscar_ahora()
     return st.placa.info()
+
+
+class ManoVirtual(BaseModel):
+    distancia_cm: int | None = Field(default=None, ge=0, le=300)   # None = coches automáticos
+
+
+@router.post("/api/placa/virtual")
+async def mano_virtual(datos: ManoVirtual, request: Request) -> dict[str, Any]:
+    """Ensayar sin Arduino: fija lo que «mide» la placa virtual (una mano encima = pocos cm).
+
+    Solo con la placa virtual en marcha: lo que sale de ella va etiquetado como VIRTUAL en toda la
+    web. Con el Arduino enchufado no hace nada, porque la plaza física la decide el sensor de verdad.
+    """
+    st = _st(request)
+    if not st.placa.info().get("virtual"):
+        raise _error(409, "La placa virtual no está en marcha: con el Arduino enchufado, pon la mano de verdad.")
+    st.placa.fijar_mano(datos.distancia_cm)
+    return {"distancia_cm": datos.distancia_cm}
+
+
+# ---------- Modo pitch ----------
+@router.get("/api/pitch")
+async def pitch_kpis(request: Request, desde: str = Query(max_length=40)) -> dict[str, Any]:
+    """Aparcamientos de la demo desde `desde` (ISO 8601) y los KPIs estimados que salen de ellos.
+
+    Los minutos y el CO₂ son null mientras falte algún supuesto en app/kpis.py.
+    """
+    try:
+        momento = datetime.fromisoformat(desde)
+    except ValueError:
+        raise _error(422, "«desde» tiene que ser una fecha ISO 8601.") from None
+    if momento.tzinfo is None:
+        momento = momento.replace(tzinfo=_st(request).ajustes.zona)
+    vueltas = await asyncio.to_thread(kpis.contar_aparcamientos, momento)
+    return {"desde": iso(momento), "aparcamientos": vueltas, **kpis.estimar(vueltas)}
 
 
 # ---------- Alertas ----------

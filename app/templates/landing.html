@@ -374,11 +374,17 @@
             <span class="formula__resultado">{{ L.formula_resultado }}</span>
             <span class="formula__op">=</span>
             {% for termino in L.formula_terminos %}
-            <span class="formula__termino"><span class="formula__nombre">{{ termino.nombre }}</span>{{ termino.pendiente | pendientes }}</span>
+            {% set sup = supuestos[termino.supuesto] if termino.supuesto else none %}
+            <span class="formula__termino"><span class="formula__nombre">{{ termino.nombre }}</span>
+              {%- if sup and sup.valor is not none %}<span class="formula__valor cifras">{{ sup.valor | numero(lang) }}</span>
+              {%- else %}{{ termino.pendiente | pendientes }}{% endif %}</span>
             {% if not loop.last %}<span class="formula__op">×</span>{% endif %}
             {% endfor %}
           </p>
           <p class="nota">{{ L.formula_nota }}</p>
+          {% for termino in L.formula_terminos if termino.supuesto and supuestos[termino.supuesto].valor is not none and supuestos[termino.supuesto].fuente %}
+          <p class="nota">{{ L.formula_fuente | replace('{termino}', termino.nombre) | replace('{fuente}', supuestos[termino.supuesto].fuente) }}</p>
+          {% endfor %}
         </div>
       </section>
 

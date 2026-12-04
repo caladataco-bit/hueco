@@ -54,6 +54,11 @@
       <span class="pildora__punto" aria-hidden="true"></span>
       <span x-text="conectado ? 'En vivo' : 'Reconectando…'">Conectando…</span>
     </span>
+    <a class="boton boton--fantasma boton--bajo barra-admin__mapa" href="/admin/pitch?lang=en" target="_blank" rel="noopener">
+      Modo pitch · EN
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10"/></svg>
+      <span class="solo-lectores">(se abre en otra pestaña, en inglés)</span>
+    </a>
     <a class="boton boton--fantasma boton--bajo barra-admin__mapa" href="/mapa" target="_blank" rel="noopener">
       Mapa público
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10"/></svg>
@@ -277,6 +282,17 @@
         </div>
       </div>
     </div>
+
+    {# Ensayo sin la placa: la placa virtual contesta como si alguien tapara el sensor. Con el Arduino no sale #}
+    <section class="mano-virtual" x-show="conexion?.virtual" aria-labelledby="mano-titulo">
+      <h2 id="mano-titulo">Mano virtual</h2>
+      <p class="seccion__sub">Para ensayar el pitch sin la placa: la placa virtual mide lo que elijas. Con el Arduino enchufado desaparece y se pone la mano de verdad. En el modo pitch, la tecla M hace lo mismo.</p>
+      <div class="segmentos segmentos--ancho" role="group" aria-label="Qué mide la placa virtual">
+        <button class="segmento" type="button" :aria-pressed="(mano === 12).toString()" @click="ponerMano(12)">Tapar · <span class="cifras">12 cm</span></button>
+        <button class="segmento" type="button" :aria-pressed="(mano === 200).toString()" @click="ponerMano(200)">Destapar · <span class="cifras">200 cm</span></button>
+        <button class="segmento" type="button" :aria-pressed="(mano === null).toString()" @click="ponerMano(null)">Coches automáticos</button>
+      </div>
+    </section>
 
     <figure class="grafica">
       <figcaption class="seccion__cabeza">

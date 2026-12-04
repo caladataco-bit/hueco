@@ -41,7 +41,10 @@ class ServicioPlaca:
 
     def info(self) -> dict[str, Any]:
         """Todo el estado de la conexión (para el admin)."""
-        return {**self.conexion.info(), "sensor_id": self.sensor_id, "montaje": self.montaje}
+        info = {**self.conexion.info(), "sensor_id": self.sensor_id, "montaje": self.montaje}
+        # Mano virtual (ensayo sin placa): lo que «mide» la placa virtual; None = coches automáticos
+        info["mano_cm"] = self.conexion.virtual.distancia_fija if info["virtual"] else None
+        return info
 
     def publico(self) -> dict[str, Any]:
         """Lo que necesita saber el público: si la plaza física está en directo o es virtual."""
@@ -52,6 +55,12 @@ class ServicioPlaca:
     def notas(self) -> list[dict[str, Any]]:
         """Las últimas líneas del log serie (para el panel del Arduino)."""
         return self.conexion.notas()
+
+    def fijar_mano(self, cm: int | None) -> None:
+        """Mano virtual (ensayo sin placa): la placa virtual pasa a «medir» cm; None = coches automáticos.
+        Solo con la placa virtual en marcha (lo comprueba la ruta). Avisa al panel del cambio."""
+        self.conexion.virtual.fijar_distancia(cm)
+        self._avisar_estado()
 
     def buscar_ahora(self) -> None:
         """Vuelve a probar los puertos que fallaron (botón «Buscar placa» del admin)."""

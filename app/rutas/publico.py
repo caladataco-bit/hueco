@@ -10,7 +10,7 @@ import segno
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
-from .. import leads
+from .. import kpis, leads
 from ..config import RAIZ
 from ..i18n import IDIOMAS, TEXTOS, idioma, recordar
 from ..plantillas import plantillas
@@ -84,6 +84,7 @@ def inicio(request: Request):
         "resumen": resumen, "en_directo": placa["en_directo"], "sensor_fisico": st.ajustes.sensor_fisico_id,
         "umbral_cm": st.ajustes.umbral_cm, "equipo": EQUIPO, "plazas_foto": PLAZAS_FOTO, "destino_foto": DESTINO_FOTO,
         "url_mapa": url_mapa, "url_corta": url_mapa.split("://", 1)[-1], "solo_local": solo_local,
+        "supuestos": kpis.supuestos_publicos(),   # la fórmula del CO₂ (apartado ODS), igual que en el pitch
         # Sin JavaScript, el formulario vuelve aquí con ?piloto=gracias|error
         "resultado_piloto": request.query_params.get("piloto"),
     }
