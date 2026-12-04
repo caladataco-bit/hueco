@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{ lang | default('es') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block titulo %}HUECO{% endblock %}</title>
+  {% if t is defined %}<meta name="description" content="{{ t.comun.descripcion }}">{% endif %}
+  <meta name="theme-color" content="#0F1B2D">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png">
+  {# Las fuentes van en local (sin CDN): se precargan las que se ven nada más abrir #}
+  <link rel="preload" href="/static/vendor/fuentes/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/fuentes/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/fuentes/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/hueco.css">
+  {% block cabeza %}{% endblock %}
+</head>
+<body class="{% block clase_body %}{% endblock %}" {% block atributos_body %}{% endblock %}>
+{% block cuerpo %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

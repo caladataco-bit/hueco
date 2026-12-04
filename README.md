@@ -92,9 +92,10 @@ python3 run.py placa --vigilar
 ### 3.3 Con la web
 
 Arranca con `python3 run.py`: la web busca la placa sola (prueba el saludo en cada puerto USB, así
-que no importa que tu Uno sea un clon y el puerto no se llame «Arduino»). En la página de inicio,
-el bloque **Plaza del Arduino (HUE-000)** dice **EN DIRECTO** y cambia en cuanto pasas la mano por
-encima. Si desenchufas la placa, pasa a la placa virtual (etiquetada **VIRTUAL**); al volver a
+que no importa que tu Uno sea un clon y el puerto no se llame «Arduino»). En el mapa
+(<http://127.0.0.1:8000/mapa>), la plaza HUE-000 (la del anillo amarillo, en el Carrer de Cadis) y la
+tarjeta **Sensor físico** del panel dicen **EN DIRECTO**, y la plaza cambia en cuanto pasas la mano
+por encima (a menos de 40 cm, ocupada). Si desenchufas la placa, pasa a la placa virtual (etiquetada **VIRTUAL**); al volver a
 enchufarla, la web la encuentra en un par de segundos.
 
 ### 3.4 Cómo saber cuál es el puerto
@@ -125,11 +126,39 @@ nunca (sin placa, la plaza sale «sin dato»).
 
 ## 4. Qué funciona ahora
 
-> Estado: **fase 2 de 6** (backend, simulador, base de datos y conexión con el Arduino).
+> Estado: **fase 3 de 6** (backend, simulador, conexión con el Arduino y mapa público).
 
-- <http://127.0.0.1:8000> · página provisional: contadores en directo y la plaza del Arduino.
+- <http://127.0.0.1:8000/mapa> · **«Encuentra hueco»**, el mapa público en vivo de Russafa (ver abajo).
+- <http://127.0.0.1:8000> · página provisional: contadores en directo y la plaza del Arduino (en la fase 5 será la landing).
 - <http://127.0.0.1:8000/api/docs> · documentación interactiva de la API (puedes probar cada llamada).
-- API: `/api/plazas`, `/api/resumen`, `/api/barrio`, `/api/estado`, `/api/placa`. Tiempo real: WebSocket `/ws`.
+- API: `/api/plazas`, `/api/resumen`, `/api/barrio`, `/api/estado`, `/api/placa`, `/api/calles` (plano de calles).
+  Tiempo real: WebSocket `/ws`.
+- `/marca/…` · el kit de marca: logo e icono en SVG (para fondo claro y oscuro), favicon e icono de app.
+
+### El mapa «Encuentra hueco»
+
+- Cuántas plazas hay libres ahora, el tablero **Libres por calle** (primero las más cercanas al Mercat
+  de Russafa) y el mapa con cada plaza: círculo verde = libre, cuadrado rojo = ocupada, cuadrado
+  hueco = sin dato.
+- **«Llévame a la más cercana»** pide tu ubicación (solo al pulsarlo), elige la plaza libre más
+  cercana y te da la ruta en Google Maps. Sin ubicación, o si estás fuera de Russafa, sale desde el
+  Mercat de Russafa y lo dice. Si la plaza se ocupa mientras vas, queda tachada y te ofrece la siguiente.
+- Aviso (y sonido, si lo activas) cuando se libera una plaza a menos de 250 m.
+- En español e inglés: botón ES/EN arriba o `?lang=en` (se recuerda).
+- En el móvil, el panel es una hoja que se arrastra desde abajo; en escritorio y en el proyector,
+  una columna con el QR.
+- Funciona sin Internet: el plano de calles es propio (de OpenStreetMap) y las librerías y fuentes
+  van en `app/static/vendor/`.
+
+### Abrirlo en los móviles (QR)
+
+1. Arranca con `python3 run.py --lan` y conecta los móviles a la **misma Wi-Fi** que el ordenador.
+2. Escanea el QR del panel: ya apunta a la dirección de la Wi-Fi. Si abres el mapa como
+   `localhost`, el QR avisa de que ese enlace solo sirve en tu ordenador.
+3. Por `http://` en la Wi-Fi, los móviles **no dejan compartir la ubicación** (los navegadores lo
+   exigen por HTTPS), así que «Llévame» sale desde el Mercat. Para usar la ubicación real hace
+   falta una dirección `https://` (por ejemplo, un túnel): ponla en `URL_PUBLICA` dentro de `.env`
+   y el QR la usará.
 
 ### Datos reales y simulados
 
@@ -153,7 +182,7 @@ nunca (sin placa, la plaza sale «sin dato»).
 | `POLLING_MS` | `500` | Cada cuánto se pregunta a la placa |
 | `UMBRAL_CM` | `40` | Solo para dibujar la línea de la gráfica (el umbral real está en el sketch) |
 | `SIM_VELOCIDAD` | `15` | Lo rápido que va la simulación (1 = tiempo real) |
-| `URL_PUBLICA` | *(vacío)* | Dirección que codifica el QR del mapa |
+| `URL_PUBLICA` | *(vacío)* | Dirección pública del QR del mapa (p. ej. un túnel `https://`). Vacía = la de la Wi-Fi con `--lan` |
 
 Nunca subas `.env` a git: ya está en `.gitignore`.
 
@@ -176,11 +205,19 @@ app/
     diagnostico.py        lo que hace «python3 run.py placa»
   simulador.py            plazas simuladas e historial sintético
   tiempo_real.py          WebSocket
-  rutas/                  API, WebSocket y páginas
-  templates/, static/     HTML, CSS, JS
+  rutas/                  API, WebSocket, páginas y QR
+  i18n.py                 textos de la web en español e inglés
+  templates/              HTML (base.html común, mapa.html)
+  static/css/             hueco.css (sistema visual común) y mapa.css
+  static/js/              tiempo-real.js (WebSocket con reconexión) y mapa.js
+  static/vendor/          Leaflet, Alpine.js y fuentes, en local (sin CDN)
+assets/brand/             logo e icono (PNG originales y redibujo en SVG), favicon
 data/russafa.json         plazas sobre calles reales (generadas desde OpenStreetMap)
-scripts/generar_plazas.py cómo se generaron esas plazas
+data/russafa_calles.geojson  plano de calles que dibuja el mapa (mismo origen)
+scripts/generar_plazas.py cómo se generaron las plazas y el plano
 tests/                    pytest
+DESIGN.md                 sistema visual: colores, tipografía y componentes
+PRODUCT.md                para quién es la web y qué promete
 run.py                    el comando único
 ```
 
@@ -198,3 +235,4 @@ run.py                    el comando único
 ## Créditos
 
 Datos del mapa © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licencia ODbL.
+Tipografías Poppins, Inter y JetBrains Mono (SIL Open Font License). Leaflet (BSD-2-Clause) y Alpine.js (MIT).

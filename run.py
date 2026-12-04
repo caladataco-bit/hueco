@@ -167,16 +167,18 @@ def arrancar(py: Path, lan: bool, puerto: int, abrir: bool, recargar: bool) -> i
         sys.exit(f"✗ El puerto {puerto} está ocupado. ¿Tienes HUECO abierto en otra ventana? "
                  f"Ciérralo o usa otro: python3 run.py --puerto {puerto + 1}")
     url = f"http://127.0.0.1:{puerto}/"
+    entorno = dict(os.environ)
     print(f"\n  HUECO en marcha → {url}")
     if lan and (ip := ip_local()):
         print(f"  Desde el móvil (misma Wi-Fi) → http://{ip}:{puerto}/")
+        entorno["URL_LAN"] = f"http://{ip}:{puerto}"  # para que el QR del mapa lleve esta dirección
     print("  Para pararlo: Ctrl+C\n", flush=True)
     if abrir:
         threading.Thread(target=abrir_navegador_cuando_arranque, args=(url,), daemon=True).start()
     orden = [str(py), "-m", "uvicorn", "app.main:app", "--host", host, "--port", str(puerto), "--no-access-log"]
     if recargar:
         orden.append("--reload")
-    proceso = subprocess.Popen(orden, cwd=RAIZ)
+    proceso = subprocess.Popen(orden, cwd=RAIZ, env=entorno)
     try:
         return proceso.wait()
     except KeyboardInterrupt:  # Ctrl+C: uvicorn también lo recibe y se apaga ordenadamente

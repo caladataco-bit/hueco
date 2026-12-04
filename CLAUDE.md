@@ -67,6 +67,16 @@ cuenta: solo contesta cuando le preguntas.
   `servicio.py` (puente hilo → bucle asyncio) y `diagnostico.py` (`run.py placa`).
 - `PLACA_MODO`: `auto` (real si está, si no virtual), `real`, `virtual` (tests: nunca toca puertos).
   Origen de los eventos de HUE-000: `arduino` (handshake OK) o `virtual`.
+- Frontend: `app/templates/base.html` (común) y `mapa.html`; `app/static/css/hueco.css` (tokens y
+  componentes comunes: **seguir `DESIGN.md`** en admin, landing y pitch) y `mapa.css`;
+  `app/static/js/tiempo-real.js` (WebSocket con reconexión) y `mapa.js` (componente Alpine `mapa`).
+- `app/i18n.py`: textos ES/EN (`comun`, `mapa`, `js`; los dos idiomas con las mismas claves, hay test).
+  Idioma: `?lang=` → cookie `hueco_idioma` → `Accept-Language` → español.
+- Marca en `assets/brand/` (servida en `/marca`): PNG originales del equipo (no tocar: llevan
+  credenciales de contenido C2PA) y redibujo en SVG. QR del mapa en `/qr/mapa.svg` (segno):
+  `URL_PUBLICA` → host de la visita si no es local → `URL_LAN` (la pone `run.py --lan`) → local.
+- `PRODUCT.md` (usuarios, principios) y `DESIGN.md` + `.impeccable/` (sistema visual, brief del mapa,
+  capturas de revisión): los usa la skill de diseño *impeccable*.
 - `app/simulador.py`: plazas simuladas (demanda por hora, velocidad, hora punta) e historial
   sintético de 14 días (eventos con origen `historico`).
 - `data/russafa.json`: plazas sobre calles reales, generadas con `scripts/generar_plazas.py` a
@@ -89,6 +99,15 @@ cuenta: solo contesta cuando le preguntas.
 - Tests con `httpx2` (Starlette ya no quiere `httpx`). Para tocar el estado desde un test, pasar
   por el bucle del servidor: `cliente.portal.call(funcion, ...)`.
 - Versiones fijadas en `requirements.txt` (probadas con Python 3.15).
+- Mapa: CARTO y otros proveedores de teselas ya piden clave → plano propio (`/api/calles`, GeoJSON de
+  OSM) dibujado con Leaflet a anchura real de calle; nombres de calle colocados sin solaparse.
+- Alpine 3: los `$refs` no existen aún en `init()` (usar `$nextTick`); `x-show` enseña el elemento en
+  el siguiente frame, así que para medir o encuadrar usar `despues()` (`$nextTick` + doble
+  `requestAnimationFrame`); `:class` con arrays mete los valores falsos: devolver cadenas.
+- Geolocalización solo en contexto seguro (HTTPS o localhost): por la Wi-Fi en `http://` el mapa sale
+  del Mercat de Russafa y lo explica.
+- Capturas con el navegador integrado: con el panel oculto la página va en segundo plano y las
+  transiciones CSS se congelan a medias (capturas engañosas). Enseñar el panel antes de capturar.
 - Tests de la conexión sin hardware: `PlacaVirtual` haciéndose pasar por un puerto USB y, en
   Mac/Linux, un pseudoterminal (`os.openpty`) con un Arduino de mentira (pyserial de verdad).
 
@@ -96,7 +115,7 @@ cuenta: solo contesta cuando le preguntas.
 - [x] Repo, `CLAUDE.md` y sketch
 - [x] Fase 1: backend + simulador + BD
 - [x] Fase 2: conexión serie real + tests del parser
-- [ ] Fase 3: mapa público
+- [x] Fase 3: marca + mapa público «Encuentra hueco»
 - [ ] Fase 4: admin
 - [ ] Fase 5: landing
 - [ ] Fase 6: modo pitch y pulido

@@ -64,6 +64,7 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(title="HUECO", summary="Plazas de aparcamiento libres en tiempo real",
               lifespan=ciclo_de_vida, docs_url="/api/docs", redoc_url=None)
 app.mount("/static", StaticFiles(directory=RAIZ / "app" / "static"), name="static")
+app.mount("/marca", StaticFiles(directory=RAIZ / "assets" / "brand"), name="marca")  # logo, icono y favicon
 app.include_router(api.router)
 app.include_router(ws.router)
 app.include_router(publico.router)

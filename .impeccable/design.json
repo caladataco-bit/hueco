@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T11:31:36+00:00",
+  "title": "Design System: HUECO",
+  "extensions": {
+    "colorMeta": {
+      "verde-libre": {
+        "role": "primary",
+        "displayName": "Verde Plaza Libre",
+        "canonical": "#16C172",
+        "tonalRamp": [
+          "oklch(15% 0.171 155.3)",
+          "oklch(26% 0.171 155.3)",
+          "oklch(38% 0.171 155.3)",
+          "oklch(49% 0.171 155.3)",
+          "oklch(61% 0.171 155.3)",
+          "oklch(72% 0.171 155.3)",
+          "oklch(84% 0.171 155.3)",
+          "oklch(95% 0.171 155.3)"
+        ]
+      },
+      "rojo-ocupada": {
+        "role": "secondary",
+        "displayName": "Rojo Ocupada",
+        "canonical": "#EF4444",
+        "tonalRamp": [
+          "oklch(15% 0.208 25.3)",
+          "oklch(26% 0.208 25.3)",
+          "oklch(38% 0.208 25.3)",
+          "oklch(49% 0.208 25.3)",
+          "oklch(61% 0.208 25.3)",
+          "oklch(72% 0.208 25.3)",
+          "oklch(84% 0.208 25.3)",
+          "oklch(95% 0.208 25.3)"
+        ]
+      },
+      "rojo-ocupada-texto": {
+        "role": "secondary",
+        "displayName": "Rojo Ocupada Legible",
+        "canonical": "#F87171",
+        "tonalRamp": [
+          "oklch(15% 0.166 22.2)",
+          "oklch(26% 0.166 22.2)",
+          "oklch(38% 0.166 22.2)",
+          "oklch(49% 0.166 22.2)",
+          "oklch(61% 0.166 22.2)",
+          "oklch(72% 0.166 22.2)",
+          "oklch(84% 0.166 22.2)",
+          "oklch(95% 0.166 22.2)"
+        ]
+      },
+      "amarillo-vial": {
+        "role": "tertiary",
+        "displayName": "Amarillo Pintura Vial",
+        "canonical": "#F5C230",
+        "tonalRamp": [
+          "oklch(15% 0.159 87.7)",
+          "oklch(26% 0.159 87.7)",
+          "oklch(38% 0.159 87.7)",
+          "oklch(49% 0.159 87.7)",
+          "oklch(61% 0.159 87.7)",
+          "oklch(72% 0.159 87.7)",
+          "oklch(84% 0.159 87.7)",
+          "oklch(95% 0.159 87.7)"
+        ]
+      },
+      "marino": {
+        "role": "neutral",
+        "displayName": "Azul Marino HUECO",
+        "canonical": "#0F1B2D",
+        "tonalRamp": [
+          "oklch(15% 0.039 258.3)",
+          "oklch(26% 0.039 258.3)",
+          "oklch(38% 0.039 258.3)",
+          "oklch(49% 0.039 258.3)",
+          "oklch(61% 0.039 258.3)",
+          "oklch(72% 0.039 258.3)",
+          "oklch(84% 0.039 258.3)",
+          "oklch(95% 0.039 258.3)"
+        ]
+      },
+      "marino-hondo": {
+        "role": "neutral",
+        "displayName": "Marino Hondo",
+        "canonical": "#0A1422",
+        "tonalRamp": [
+          "oklch(15% 0.032 256.9)",
+          "oklch(26% 0.032 256.9)",
+          "oklch(38% 0.032 256.9)",
+          "oklch(49% 0.032 256.9)",
+          "oklch(61% 0.032 256.9)",
+          "oklch(72% 0.032 256.9)",
+          "oklch(84% 0.032 256.9)",
+          "oklch(95% 0.032 256.9)"
+        ]
+      },
+      "superficie-1": {
+        "role": "neutral",
+        "displayName": "Superficie 1",
+        "canonical": "#152236",
+        "tonalRamp": [
+          "oklch(15% 0.042 258.8)",
+          "oklch(26% 0.042 258.8)",
+          "oklch(38% 0.042 258.8)",
+          "oklch(49% 0.042 258.8)",
+          "oklch(61% 0.042 258.8)",
+          "oklch(72% 0.042 258.8)",
+          "oklch(84% 0.042 258.8)",
+          "oklch(95% 0.042 258.8)"
+        ]
+      },
+      "superficie-2": {
+        "role": "neutral",
+        "displayName": "Superficie 2",
+        "canonical": "#1B2A41",
+        "tonalRamp": [
+          "oklch(15% 0.047 258.7)",
+          "oklch(26% 0.047 258.7)",
+          "oklch(38% 0.047 258.7)",
+          "oklch(49% 0.047 258.7)",
+          "oklch(61% 0.047 258.7)",
+          "oklch(72% 0.047 258.7)",
+          "oklch(84% 0.047 258.7)",
+          "oklch(95% 0.047 258.7)"
+        ]
+      },
+      "superficie-3": {
+        "role": "neutral",
+        "displayName": "Superficie 3",
+        "canonical": "#23354F",
+        "tonalRamp": [
+          "oklch(15% 0.052 257.5)",
+          "oklch(26% 0.052 257.5)",
+          "oklch(38% 0.052 257.5)",
+          "oklch(49% 0.052 257.5)",
+          "oklch(61% 0.052 257.5)",
+          "oklch(72% 0.052 257.5)",
+          "oklch(84% 0.052 257.5)",
+          "oklch(95% 0.052 257.5)"
+        ]
+      },
+      "blanco-roto": {
+        "role": "neutral",
+        "displayName": "Blanco Roto",
+        "canonical": "#F6F7F4",
+        "tonalRamp": [
+          "oklch(15% 0.004 121.6)",
+          "oklch(26% 0.004 121.6)",
+          "oklch(38% 0.004 121.6)",
+          "oklch(49% 0.004 121.6)",
+          "oklch(61% 0.004 121.6)",
+          "oklch(72% 0.004 121.6)",
+          "oklch(84% 0.004 121.6)",
+          "oklch(95% 0.004 121.6)"
+        ]
+      },
+      "texto-2": {
+        "role": "neutral",
+        "displayName": "Tinta Azulada 2",
+        "canonical": "#AEB7C6",
+        "tonalRamp": [
+          "oklch(15% 0.024 260.7)",
+          "oklch(26% 0.024 260.7)",
+          "oklch(38% 0.024 260.7)",
+          "oklch(49% 0.024 260.7)",
+          "oklch(61% 0.024 260.7)",
+          "oklch(72% 0.024 260.7)",
+          "oklch(84% 0.024 260.7)",
+          "oklch(95% 0.024 260.7)"
+        ]
+      },
+      "texto-3": {
+        "role": "neutral",
+        "displayName": "Tinta Azulada 3",
+        "canonical": "#8893A8",
+        "tonalRamp": [
+          "oklch(15% 0.034 263.4)",
+          "oklch(26% 0.034 263.4)",
+          "oklch(38% 0.034 263.4)",
+          "oklch(49% 0.034 263.4)",
+          "oklch(61% 0.034 263.4)",
+          "oklch(72% 0.034 263.4)",
+          "oklch(84% 0.034 263.4)",
+          "oklch(95% 0.034 263.4)"
+        ]
+      },
+      "gris-eslogan": {
+        "role": "neutral",
+        "displayName": "Gris Eslogan",
+        "canonical": "#4C5667",
+        "tonalRamp": [
+          "oklch(15% 0.031 261.0)",
+          "oklch(26% 0.031 261.0)",
+          "oklch(38% 0.031 261.0)",
+          "oklch(49% 0.031 261.0)",
+          "oklch(61% 0.031 261.0)",
+          "oklch(72% 0.031 261.0)",
+          "oklch(84% 0.031 261.0)",
+          "oklch(95% 0.031 261.0)"
+        ]
+      },
+      "borde": {
+        "role": "neutral",
+        "displayName": "Borde",
+        "canonical": "rgb(246 247 244 / .10)"
+      },
+      "borde-fuerte": {
+        "role": "neutral",
+        "displayName": "Borde Fuerte",
+        "canonical": "rgb(246 247 244 / .18)"
+      },
+      "linea-plaza": {
+        "role": "neutral",
+        "displayName": "Línea de Plaza",
+        "canonical": "rgb(246 247 244 / .30)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Cifra en vivo",
+        "purpose": "El número de plazas libres; 64 px en escritorio y 80 px en proyector."
+      },
+      "headline": {
+        "displayName": "Titular",
+        "purpose": "La frase del resumen que contiene la cifra."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "Secciones y tarjetas del panel."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Texto corrido, filas y notas."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Píldoras, idioma, chips y nombres de avenidas en el mapa."
+      },
+      "data": {
+        "displayName": "Datos",
+        "purpose": "Libres por calle, distancias, identificadores y escalas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "apoyo",
+        "value": "0 1px 2px rgb(3 8 16 / .35), 0 4px 12px rgb(3 8 16 / .25)",
+        "purpose": "Chips, tooltips y controles sobre el mapa."
+      },
+      {
+        "name": "flotante",
+        "value": "0 2px 4px rgb(3 8 16 / .35), 0 16px 40px rgb(3 8 16 / .45)",
+        "purpose": "Avisos y la hoja inferior del móvil."
+      }
+    ],
+    "motion": [
+      {
+        "name": "salida",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Salida exponencial de todos los cambios de estado."
+      },
+      {
+        "name": "rapido",
+        "value": "160ms",
+        "purpose": "Hover, color y pulsación."
+      },
+      {
+        "name": "medio",
+        "value": "300ms",
+        "purpose": "Entradas de avisos, etiquetas del plano y cambios de forma."
+      },
+      {
+        "name": "lento",
+        "value": "600ms",
+        "purpose": "Dígitos que ruedan y bahías que brotan."
+      },
+      {
+        "name": "latido",
+        "value": "2.4s (píldora) · 3s (plazas libres, escalonado)",
+        "purpose": "El halo del punto del logo."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "movil-estrecho",
+        "value": "419px"
+      },
+      {
+        "name": "escritorio",
+        "value": "900px"
+      },
+      {
+        "name": "proyector",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "boton-primario",
+      "description": "La única acción principal de la pantalla: verde de plaza libre, a todo el ancho del panel.",
+      "html": "<button class=\"ds-boton-primario\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M20.6 3.4 3.5 10.6l7 2.9 2.9 7z\"/></svg>Llévame a la más cercana</button>",
+      "css": ".ds-boton-primario{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border:1px solid transparent;border-radius:14px;background:var(--verde,#16C172);color:var(--marino,#0F1B2D);font:600 15px/1.2 Inter, ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:filter .16s ease,transform .16s cubic-bezier(.16,1,.3,1)}.ds-boton-primario:hover{filter:brightness(1.08)}.ds-boton-primario:active{transform:scale(.98)}.ds-boton-primario:focus-visible{outline:2px solid #F6F7F4;outline-offset:3px}"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "boton-secundario",
+      "description": "Acciones de apoyo junto al principal, como «Ir a la siguiente».",
+      "html": "<button class=\"ds-boton-secundario\">Ir a la siguiente</button>",
+      "css": ".ds-boton-secundario{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:1px solid rgb(246 247 244 / .18);border-radius:14px;background:var(--sup-2,#1B2A41);color:var(--blanco,#F6F7F4);font:600 15px/1.2 Inter, ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:background-color .16s ease}.ds-boton-secundario:hover{background:var(--sup-3,#23354F)}.ds-boton-secundario:focus-visible{outline:2px solid #F6F7F4;outline-offset:3px}"
+    },
+    {
+      "name": "Píldora «En vivo»",
+      "kind": "chip",
+      "refersTo": "pildora",
+      "description": "Estado de la conexión en tiempo real; el punto late como el del logo.",
+      "html": "<span class=\"ds-pildora\"><i class=\"ds-pildora__punto\"></i>En vivo</span>",
+      "css": ".ds-pildora{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px 0 9px;border:1px solid rgb(246 247 244 / .10);border-radius:999px;background:var(--sup-1,#152236);font:600 12px/1 Inter, ui-sans-serif, system-ui, sans-serif;letter-spacing:.01em;color:#AEB7C6}.ds-pildora__punto{position:relative;width:8px;height:8px;border-radius:50%;background:var(--verde,#16C172)}.ds-pildora__punto::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--verde,#16C172);animation:ds-latido 2.4s cubic-bezier(.16,1,.3,1) infinite}@keyframes ds-latido{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.7);opacity:0}}@media (prefers-reduced-motion:reduce){.ds-pildora__punto::after{animation:none}}"
+    },
+    {
+      "name": "Selector de idioma",
+      "kind": "nav",
+      "refersTo": "pildora",
+      "description": "ES/EN en la barra superior; la opción activa sube a superficie-3.",
+      "html": "<nav class=\"ds-idioma\" aria-label=\"Idioma\"><a href=\"#\" aria-current=\"true\">ES</a><a href=\"#\">EN</a></nav>",
+      "css": ".ds-idioma{display:inline-flex;gap:2px;padding:3px;border:1px solid rgb(246 247 244 / .10);border-radius:999px;background:var(--sup-1,#152236)}.ds-idioma a{display:grid;place-items:center;min-width:34px;height:24px;padding:0 8px;border-radius:999px;font:600 12px/1 Inter, ui-sans-serif, system-ui, sans-serif;letter-spacing:.04em;color:#8893A8;text-decoration:none}.ds-idioma a:hover{color:#F6F7F4}.ds-idioma a[aria-current=true]{background:var(--sup-3,#23354F);color:#F6F7F4}.ds-idioma a:focus-visible{outline:2px solid #F6F7F4;outline-offset:2px}"
+    },
+    {
+      "name": "Fila del tablero de llegadas",
+      "kind": "custom",
+      "refersTo": "fila-tablero",
+      "description": "Firma del sistema: calle, distancia a su libre más cercana, una bahía en U por plaza y libres en mono.",
+      "html": "<button class=\"ds-fila\"><span class=\"ds-fila__calle\"><span>Carrer de </span>Cadis</span><span class=\"ds-fila__dist\">90 m</span><span class=\"ds-fila__bahias\"><i class=\"ds-bahia ds-bahia--libre\"></i><i class=\"ds-bahia ds-bahia--ocupada\"></i><i class=\"ds-bahia ds-bahia--libre\"></i></span><span class=\"ds-fila__libres\"><b>2</b> libres</span></button>",
+      "css": ".ds-fila{display:grid;grid-template-columns:1fr auto;grid-template-areas:'calle dist' 'bahias libres';gap:7px 12px;width:320px;padding:11px 8px;border:0;border-radius:12px;background:none;text-align:left;color:#F6F7F4;font:500 15px/1.3 Inter, ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:background-color .16s ease}.ds-fila:hover{background:var(--sup-1,#152236)}.ds-fila:focus-visible{outline:2px solid #F6F7F4;outline-offset:2px}.ds-fila__calle{grid-area:calle}.ds-fila__calle span{color:#8893A8}.ds-fila__dist{grid-area:dist;font:400 13.5px/1.3 \"JetBrains Mono\", ui-monospace, Menlo, monospace;color:#AEB7C6}.ds-fila__bahias{grid-area:bahias;display:flex;gap:4px;align-items:flex-end}.ds-fila__libres{grid-area:libres;align-self:end;font-size:13px;color:#AEB7C6}.ds-fila__libres b{font:600 14px/1 \"JetBrains Mono\", ui-monospace, Menlo, monospace;color:var(--verde,#16C172)}.ds-bahia{position:relative;display:inline-block;width:13px;height:17px;border:2px solid rgb(246 247 244 / .30);border-top:0;border-radius:0 0 5px 5px}.ds-bahia::after{content:'';position:absolute}.ds-bahia--libre::after{left:50%;top:57%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--verde,#16C172)}.ds-bahia--ocupada::after{inset:2px 1px 1px;border-radius:2px 2px 3px 3px;background:var(--rojo,#EF4444)}"
+    },
+    {
+      "name": "Marcadores del mapa",
+      "kind": "custom",
+      "refersTo": "bahia",
+      "description": "Estado por forma: círculo libre con halo, cuadrado ocupado, cuadrado hueco sin dato y la plaza física con anillo amarillo.",
+      "html": "<div class=\"ds-marcas\"><i class=\"ds-pm ds-pm--libre\"></i><i class=\"ds-pm ds-pm--ocupada\"></i><i class=\"ds-pm ds-pm--sin\"></i><i class=\"ds-pm ds-pm--libre ds-pm--fisica\"></i></div>",
+      "css": ".ds-marcas{display:flex;gap:28px;align-items:center;padding:20px;background:#0A1422;border-radius:14px}.ds-pm{position:relative;display:block;width:11px;height:11px}.ds-pm--libre{width:12px;height:12px;border-radius:50%;background:#16C172}.ds-pm--libre::after{content:'';position:absolute;inset:0;border-radius:50%;background:#16C172;animation:ds-halo 3s cubic-bezier(.16,1,.3,1) infinite}.ds-pm--ocupada{border-radius:3px;background:#EF4444;box-shadow:0 0 0 2px #0A1422}.ds-pm--sin{border-radius:3px;background:#0A1422;box-shadow:inset 0 0 0 1.5px #8893A8}.ds-pm--fisica{width:15px;height:15px;box-shadow:0 0 0 2px #0A1422,0 0 0 4px #F5C230}@keyframes ds-halo{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.7);opacity:0}}@media (prefers-reduced-motion:reduce){.ds-pm--libre::after{animation:none;opacity:.22;transform:scale(1.9)}}"
+    },
+    {
+      "name": "Aviso de plaza liberada",
+      "kind": "card",
+      "refersTo": "aviso",
+      "description": "La única capa que flota sobre el mapa: avisa de una plaza libre cercana y lleva hasta ella.",
+      "html": "<div class=\"ds-aviso\" role=\"status\"><span class=\"ds-aviso__texto\">Se acaba de liberar una plaza<small>Carrer de Cadis · a 180 m</small></span><button class=\"ds-aviso__ir\">Ir</button></div>",
+      "css": ".ds-aviso{display:flex;align-items:center;gap:12px;width:340px;padding:10px 10px 10px 14px;background:var(--sup-2,#1B2A41);border:1px solid rgb(246 247 244 / .18);border-radius:16px;box-shadow:0 2px 4px rgb(3 8 16 / .35),0 16px 40px rgb(3 8 16 / .45);color:#F6F7F4;font:400 14px/1.35 Inter, ui-sans-serif, system-ui, sans-serif;animation:ds-entra .3s cubic-bezier(.16,1,.3,1)}.ds-aviso__texto{flex:1}.ds-aviso__texto small{display:block;color:#AEB7C6;font-size:13px}.ds-aviso__ir{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#16C172;color:#0F1B2D;font:600 14px/1 Inter, ui-sans-serif, system-ui, sans-serif;cursor:pointer}.ds-aviso__ir:hover{filter:brightness(1.08)}.ds-aviso__ir:focus-visible{outline:2px solid #F6F7F4;outline-offset:3px}@keyframes ds-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+    },
+    {
+      "name": "Tarjeta del panel",
+      "kind": "card",
+      "refersTo": "tarjeta",
+      "description": "Contenedor del panel: superficie-1, borde al 10 % y esquinas de 20 px, sin sombra.",
+      "html": "<section class=\"ds-tarjeta\"><h3>Sensor físico <span>HUE-000</span></h3><p>Placa virtual: el Arduino no está conectado.</p></section>",
+      "css": ".ds-tarjeta{display:grid;gap:8px;width:320px;padding:16px;border:1px solid rgb(246 247 244 / .10);border-radius:20px;background:var(--sup-1,#152236);color:#F6F7F4;font:400 14px/1.45 Inter, ui-sans-serif, system-ui, sans-serif}.ds-tarjeta h3{margin:0;font:600 15px/1.2 Poppins,ui-sans-serif,sans-serif}.ds-tarjeta h3 span{margin-left:6px;font:500 13px/1 \"JetBrains Mono\", ui-monospace, Menlo, monospace;color:#F5C230}.ds-tarjeta p{margin:0;color:#8893A8;font-size:12.5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El panel de llegadas del aparcamiento",
+    "overview": "HUECO se lee como la pantalla de una parada de autobús, pero para aparcar: el mapa dice dónde y un tablero en vivo ordena las calles por cercanía. Cada cambio hace tic en su sitio: los dígitos ruedan, una plaza que se libera brota con un halo, y nada salta de lugar sin motivo. La base es el azul marino del icono; el verde del punto del logo es el único acento y siempre significa lo mismo: libre, o la acción que te lleva a una plaza libre.\n\nEl sistema es sobrio y oscuro, con mucho aire, tarjetas marino un punto más claras que el fondo, bordes finos de blanco roto y esquinas de la familia del icono. Huye de la plantilla genérica, de lo poco serio y del aspecto de web municipal antigua: aquí no hay rejillas de tarjetas con icono, ni gradientes, ni cristales decorativos. En el móvil, el mapa es dueño de la pantalla y todo lo demás vive en una hoja inferior.\n\nLa honestidad también es visual: lo simulado lleva su etiqueta («Demo», «VIRTUAL», «Simulada»), la plaza física es la única pintada de amarillo vial y solo dice «EN DIRECTO» cuando el Arduino contesta.",
+    "keyCharacteristics": [
+      "Azul marino en capas (fondo hondo → marino → tres superficies), sin grises neutros.",
+      "Verde solo para «libre» y para la acción principal; rojo solo para «ocupada»; amarillo solo para la plaza física.",
+      "Estado siempre por forma y texto además del color: punto redondo, cuadrado redondeado, cuadrado hueco.",
+      "Cifras en vivo en JetBrains Mono tabular que ruedan dígito a dígito.",
+      "La U de la plaza vista desde arriba como motivo: bahías del tablero y separadores de fila.",
+      "Movimiento corto con salida exponencial; todo se queda quieto con `prefers-reduced-motion`."
+    ],
+    "rules": [
+      {
+        "name": "The Color-Is-State Rule",
+        "body": "El color solo lleva estado. Verde = libre (o la acción que lleva a una libre), rojo = ocupada, amarillo = la plaza física. Un aviso, un enlace o una decoración nunca toman uno de estos colores.",
+        "section": "colors"
+      },
+      {
+        "name": "The Six Colors Rule",
+        "body": "Marino, verde, blanco roto, gris del eslogan, rojo y amarillo vial: nada más de colores. Las superficies y tintas son variaciones del marino y del blanco roto, nunca grises neutros.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rolling Digits Rule",
+        "body": "Toda cifra que cambia en vivo rueda dígito a dígito (600 ms, salida exponencial) en su sitio; la columna no se mueve, solo los dígitos. Con movimiento reducido cambia sin animación.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono-Is-Data Rule",
+        "body": "JetBrains Mono solo para números, medidas, identificadores y direcciones; nunca como disfraz «técnico» de un texto.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tonal-Layers Rule",
+        "body": "Lo que está en la página se separa por tono y borde, no por sombra. Una tarjeta del panel no lleva sombra; un aviso que flota sobre el mapa, sí.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** acompañar cada color de estado con forma y palabra: círculo libre, cuadrado ocupado, cuadrado hueco sin dato, y el texto en la fila o el tooltip.",
+      "**Do** escribir las cifras que cambian en JetBrains Mono tabular y hacerlas rodar dígito a dígito (600 ms, `cubic-bezier(.16, 1, .3, 1)`).",
+      "**Do** etiquetar lo simulado en la propia interfaz («Demo», «VIRTUAL», «Simulada») y reservar «EN DIRECTO» para el sensor con el handshake correcto.",
+      "**Do** separar capas por tono del marino y bordes de blanco roto al 10–18 %; sombras solo en lo que flota, con desplazamiento y desenfoque.",
+      "**Do** mantener las esquinas en la familia del icono: 14 px en botones, 20 px en tarjetas, cápsulas en píldoras.",
+      "**Do** dar al mapa todo el campo en el móvil y dejar el resto en la hoja inferior."
+    ],
+    "donts": [
+      "**Don't** añadir colores fuera de los seis de la marca ni grises neutros.",
+      "**Don't** usar el amarillo vial para nada que no sea la plaza física y su medidor: ni avisos, ni enlaces, ni decoración.",
+      "**Don't** comunicar libre u ocupada solo con color.",
+      "**Don't** pintar el medidor de distancia de verde o rojo: la distancia es un dato y la ocupación la decide el sensor.",
+      "**Don't** cargar fuentes, librerías ni teselas desde un CDN o un servicio con clave: todo va en local.",
+      "**Don't** caer en la plantilla genérica ni en la web municipal antigua: nada de rejillas de tarjetas con icono, gradientes, texto en degradado o cristal decorativo."
+    ]
+  }
+}

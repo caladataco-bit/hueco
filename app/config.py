@@ -23,6 +23,7 @@ class Ajustes(BaseSettings):
 
     # --- Web ---
     url_publica: str = ""                 # URL que codifica el QR (p. ej. la del túnel). Vacía = IP local
+    url_lan: str = ""                     # la pone run.py --lan (dirección en la Wi-Fi): no hace falta tocarla
     zona_horaria: str = "Europe/Madrid"
 
     # --- Seguridad (run.py los genera la primera vez) ---
@@ -32,6 +33,7 @@ class Ajustes(BaseSettings):
     # --- Datos ---
     db_ruta: str = "data/hueco.db"
     barrio_ruta: str = "data/russafa.json"
+    calles_ruta: str = "data/russafa_calles.geojson"  # plano de calles propio que dibuja el mapa
 
     # --- Arduino: tienen que coincidir con el sketch ---
     # auto: la placa real si está enchufada; si no, la virtual · real: solo la real ·

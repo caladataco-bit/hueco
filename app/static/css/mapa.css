@@ -1,0 +1,300 @@
+/* Mapa público «Encuentra hueco»: el mapa dice dónde; el panel ordena las calles por cercanía
+   como la pantalla de una parada de bus. Móvil: hoja inferior. Escritorio/proyector: columna. */
+
+.pagina-mapa {
+  height: 100vh; height: 100dvh; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "barra" "mapa";
+}
+
+/* ---------- Barra superior ---------- */
+.barra {
+  grid-area: barra; position: relative; z-index: 1001;
+  display: flex; align-items: center; gap: var(--e-3);
+  min-height: 56px; padding: env(safe-area-inset-top) var(--e-3) 0;
+  background: var(--fondo); border-bottom: 1px solid var(--borde);
+}
+.barra__marca { display: flex; align-items: center; gap: var(--e-3); min-width: 0; color: inherit; text-decoration: none; }
+.barra__icono { width: 30px; height: 30px; }
+.barra__logo { display: none; height: 26px; width: auto; }
+.barra__titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 16px/1.2 var(--f-titulo); letter-spacing: -.01em; white-space: nowrap; }
+.barra__fin { margin-left: auto; display: flex; align-items: center; gap: var(--e-2); }
+
+/* ---------- Mapa ---------- */
+.mapa { grid-area: mapa; position: relative; min-height: 0; background: var(--fondo-hondo); }
+.mapa__lienzo { position: absolute; inset: 0; }
+
+.leaflet-container { background: var(--fondo-hondo); font: 13px/1.4 var(--f-texto); outline-offset: -3px; }
+.leaflet-control-attribution {
+  background: rgb(10 20 34 / .82) !important; color: var(--texto-3) !important;
+  font: 10.5px/1.6 var(--f-texto); padding: 1px 8px !important; border-radius: 8px 0 0 0;
+}
+.leaflet-control-attribution a { color: var(--texto-2) !important; }
+.leaflet-top.leaflet-right .leaflet-control-attribution { border-radius: 0 0 0 8px; }
+.leaflet-bar { border: 1px solid var(--borde-fuerte) !important; border-radius: 12px !important; overflow: hidden;
+  box-shadow: var(--sombra-1) !important; }
+.leaflet-bar a { width: 38px !important; height: 38px !important; line-height: 36px !important;
+  background: var(--sup-2) !important; color: var(--texto) !important; border-bottom: 1px solid var(--borde) !important;
+  font: 400 20px/36px var(--f-texto) !important; }
+.leaflet-bar a:hover { background: var(--sup-3) !important; }
+.leaflet-bar a.leaflet-disabled { color: var(--texto-3) !important; }
+.leaflet-tooltip {
+  background: var(--sup-2); color: var(--texto); border: 1px solid var(--borde-fuerte); border-radius: 10px;
+  box-shadow: var(--sombra-1); font: 500 13px/1.35 var(--f-texto); padding: 6px 10px;
+}
+.leaflet-tooltip-top::before { border-top-color: var(--borde-fuerte); }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip small { color: var(--texto-2); font-size: 12px; }
+
+.mapa__ver-todo { border-color: var(--borde-fuerte); box-shadow: var(--sombra-1); color: var(--texto); }
+
+/* Nombres de calle sobre el plano (se ocultan si no caben o se pisan) */
+.calle-etiqueta span {
+  position: absolute; white-space: nowrap; pointer-events: none;
+  font: 500 12px/1 var(--f-texto); letter-spacing: .01em; color: var(--texto-3);
+  transition: opacity var(--t-medio) ease;
+}
+.calle-etiqueta--secondary span { font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-2); }
+.calle-etiqueta span.oculta { opacity: 0; }
+
+/* ---------- Marcadores: libre = el punto del logo; ocupada = la caja del icono ---------- */
+.pm-envoltorio { background: none; border: 0; }
+.pm { position: relative; display: grid; place-items: center; width: 28px; height: 28px;
+  transition: opacity var(--t-medio) ease, transform var(--t-medio) var(--salida); }
+.pm__forma { position: relative; z-index: 1; display: block; width: 11px; height: 11px;
+  transition: border-radius var(--t-medio) var(--salida), background-color var(--t-rapido) ease; }
+.pm__halo { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: var(--libre); opacity: 0; pointer-events: none; }
+.pm--libre .pm__forma { width: 12px; height: 12px; border-radius: 50%; background: var(--libre);
+  box-shadow: 0 0 0 2px var(--fondo-hondo); }
+.pm--libre .pm__halo { animation: latido 3s var(--salida) infinite; animation-delay: var(--retraso, 0s); }
+.pm--ocupada .pm__forma { border-radius: 3px; background: var(--ocupada); box-shadow: 0 0 0 2px var(--fondo-hondo); }
+.pm--sin .pm__forma { border-radius: 3px; background: var(--fondo-hondo); box-shadow: inset 0 0 0 1.5px var(--sin-dato), 0 0 0 2px var(--fondo-hondo); }
+.pm--recien .pm__forma { animation: brota var(--t-lento) var(--salida); }
+.pm--recien .pm__halo { animation: latido 1.4s var(--salida) 3; }
+
+.mapa--enfoque .pm:not(.pm--enfocada):not(.pm--destino) { opacity: .2; }
+.pm--enfocada { transform: scale(1.3); }
+
+.pm--fisica .pm__forma { width: 15px; height: 15px; box-shadow: 0 0 0 2px var(--fondo-hondo), 0 0 0 4px var(--amarillo); }
+.pm--fisica.pm--ocupada .pm__forma, .pm--fisica.pm--sin .pm__forma { border-radius: 4px; }
+.pm__chip {
+  position: absolute; right: 26px; top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 6px;
+  padding: 3px 8px 3px 7px; border: 1px solid rgb(245 194 48 / .55); border-radius: 8px; background: var(--fondo);
+  box-shadow: var(--sombra-1); white-space: nowrap; font: 600 12px/1.3 var(--f-texto); letter-spacing: .02em; color: var(--texto);
+}
+.pm--fisica .pm__chip { display: inline-flex; }
+.pm__chip--derecha { right: auto; left: 26px; }
+.pm__chip--abajo { right: auto; left: 50%; top: 30px; transform: translateX(-50%); }
+.pm__chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--texto-3); }
+.pm__chip--directo i { background: var(--verde); box-shadow: 0 0 0 3px var(--libre-suave); }
+.pm__chip--virtual i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--amarillo); }
+
+.pm--destino .pm__forma { width: 18px; height: 18px; box-shadow: 0 0 0 3px var(--fondo-hondo), 0 0 0 5px var(--blanco); }
+.pm--destino::before {
+  content: attr(data-etiqueta); position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  padding: 4px 9px; border-radius: 8px; background: var(--blanco); color: var(--marino);
+  font: 700 12px/1.2 var(--f-texto); white-space: nowrap; box-shadow: var(--sombra-1);
+}
+.pm--tachada .pm__forma { box-shadow: 0 0 0 3px var(--fondo-hondo), 0 0 0 5px var(--ocupada-texto); }
+
+.origen { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
+.origen i { width: 14px; height: 14px; border-radius: 50%; background: var(--blanco); box-shadow: 0 0 0 3px var(--fondo-hondo), 0 0 0 6px rgb(246 247 244 / .25); }
+.origen b { position: absolute; top: 30px; left: 50%; transform: translateX(-50%); font: 600 12px/1 var(--f-texto); color: var(--texto); white-space: nowrap;
+  text-shadow: 0 1px 2px var(--fondo-hondo), 0 0 6px var(--fondo-hondo); }
+
+/* ---------- Avisos (se libera una plaza cerca) ---------- */
+.avisos { position: absolute; z-index: 1100; top: 34px; left: var(--e-3); right: 64px; display: grid; gap: var(--e-2); justify-items: start; pointer-events: none; }
+.aviso {
+  pointer-events: auto; display: flex; align-items: center; gap: var(--e-3); width: min(100%, 420px);
+  padding: 10px 10px 10px 14px; background: var(--sup-2); border: 1px solid var(--borde-fuerte);
+  border-radius: 16px; box-shadow: var(--sombra-2); animation: entra var(--t-medio) var(--salida);
+}
+.aviso__texto { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; }
+.aviso__texto small { display: block; color: var(--texto-2); font-size: 13px; }
+.aviso .boton { --alto: 38px; padding: 0 var(--e-4); }
+
+/* ---------- Panel (hoja inferior en el móvil) ---------- */
+.panel {
+  --hoja-alto: min(86dvh, 780px);
+  position: fixed; z-index: 1002; left: 0; right: 0; bottom: 0; height: var(--hoja-alto);
+  display: flex; flex-direction: column;
+  background: var(--fondo); border-top: 1px solid var(--borde-fuerte); border-radius: 24px 24px 0 0;
+  box-shadow: 0 -2px 4px rgb(3 8 16 / .25), 0 -16px 40px rgb(3 8 16 / .45);
+  transform: translateY(var(--hoja-y, calc(var(--hoja-alto) - min(44dvh, 380px))));   /* antes del JS */
+  transition: transform var(--t-medio) var(--salida);
+}
+.panel--arrastrando { transition: none; }
+.hoja__asa {
+  display: grid; place-items: center; flex: none; width: 100%; height: 26px; padding: 0;
+  border: 0; background: none; cursor: grab; touch-action: none;
+}
+.hoja__asa span { width: 40px; height: 4px; border-radius: 2px; background: var(--borde-fuerte); }
+.panel__cuerpo {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 var(--e-4) calc(var(--e-6) + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: var(--e-5);
+}
+.panel__arrastre { touch-action: none; }
+
+/* Resumen: la frase con la cifra es el titular */
+.resumen h1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .32em; row-gap: 2px;
+  font: 600 22px/1.15 var(--f-titulo); letter-spacing: -.015em; }
+.resumen__cifra { font: 600 52px/1 var(--f-cifras); letter-spacing: -.04em; color: var(--libre); margin-right: .04em; }
+.resumen--cero .resumen__cifra { color: var(--ocupada-texto); }
+/* Con una plaza elegida, el resumen se encoge: lo importante pasa a ser la plaza */
+.resumen--compacto h1 { font-size: 17px; }
+.resumen--compacto .resumen__cifra { font-size: 30px; }
+.resumen--compacto .resumen__sub, .resumen--compacto .resumen__nota { display: none; }
+.resumen__sub { margin-top: var(--e-2); color: var(--texto-2); font-size: 14px; }
+.resumen__sub span:first-child { font-variant-numeric: tabular-nums; }
+.resumen__nota { margin-top: var(--e-1); color: var(--texto-3); font-size: 12.5px; line-height: 1.45; }
+
+.accion { display: grid; gap: var(--e-3); }
+.accion__nota { color: var(--texto-2); font-size: 13.5px; }
+
+/* Destino: la plaza a la que vas */
+.destino {
+  display: grid; gap: var(--e-3); padding: var(--e-4);
+  border: 1px solid var(--borde-fuerte); border-radius: var(--r-l); background: var(--sup-1);
+  animation: entra var(--t-medio) var(--salida);
+}
+.destino__cabeza { display: flex; align-items: flex-start; gap: var(--e-3); }
+.destino__cabeza .bahia { margin-top: 3px; transform: scale(1.35); transform-origin: top left; margin-right: 4px; }
+.destino__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 500 13px/1.3 var(--f-texto); color: var(--texto-2); }
+.destino__titulo:focus { outline: none; }
+.destino__titulo:focus-visible { outline: 2px solid var(--blanco); outline-offset: 3px; border-radius: 4px; }
+.destino__tipo { padding: 2px 7px; border: 1px solid var(--borde-fuerte); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--texto-2); }
+.destino__nota { display: block; margin-top: 2px; color: var(--texto-3); font-size: 13px; }
+.destino__calle { margin-top: 2px; font: 600 19px/1.2 var(--f-titulo); letter-spacing: -.01em; }
+.destino__cabeza .boton-icono { margin-left: auto; width: 36px; height: 36px; }
+.destino__distancia { color: var(--texto-2); font-size: 14px; }
+.destino__distancia .cifras { color: var(--texto); font-size: 15px; font-weight: 600; }
+.destino__ocupada { padding: 8px 12px; border-radius: 10px; background: var(--ocupada-suave); color: var(--ocupada-texto); font-size: 14px; font-weight: 500; }
+.destino--tachada .destino__calle { text-decoration: line-through; text-decoration-color: var(--ocupada-texto); text-decoration-thickness: 2px; }
+.destino__botones { display: grid; gap: var(--e-2); }
+.destino__pie { display: flex; align-items: center; gap: var(--e-3); }
+.destino__pie .boton { --alto: 44px; }
+.destino__privacidad { color: var(--texto-3); font-size: 12.5px; line-height: 1.4; }
+
+/* Tablero: libres por calle, en orden de cercanía. Las filas no saltan: cambian sus cifras */
+.tablero__cabecera { display: grid; gap: 2px; margin-bottom: var(--e-2); }
+.tablero__cabecera h2 { font-size: 16px; font-weight: 600; letter-spacing: -.005em; }
+.tablero__cabecera p { color: var(--texto-3); font-size: 12.5px; }
+.tablero__filas { margin: 0 calc(var(--e-2) * -1); }
+.fila { view-transition-name: var(--vt); }
+.fila__boton {
+  position: relative; display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "calle dist" "bahias libres"; gap: 7px var(--e-3); padding: 11px var(--e-2);
+  border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer;
+  transition: background-color var(--t-rapido) ease;
+}
+/* Separador en U, como la línea de una plaza vista desde arriba */
+.fila + .fila .fila__boton::before { content: ""; position: absolute; top: 0; left: var(--e-2); right: var(--e-2); height: 5px;
+  border: 1px solid var(--borde); border-top: 0; border-radius: 0 0 2px 2px; }
+.fila__boton:hover, .fila--enfocada .fila__boton { background: var(--sup-1); }
+.fila__boton:hover::before, .fila--enfocada .fila__boton::before { opacity: 0; }
+.fila__calle { grid-area: calle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+.fila__prefijo { color: var(--texto-3); font-weight: 400; }
+.fila__dist { grid-area: dist; align-self: baseline; font-size: 13.5px; color: var(--texto-2); }
+.fila__bahias { grid-area: bahias; display: flex; align-items: flex-end; gap: 4px; min-height: 17px; }
+.fila__libres { grid-area: libres; justify-self: end; align-self: end; font-size: 13px; color: var(--texto-2); white-space: nowrap; }
+.fila__libres b { font-family: var(--f-cifras); font-weight: 600; font-size: 14px; color: var(--libre); }
+.fila--completa .fila__calle { color: var(--texto-2); }
+.fila--completa .fila__dist { color: var(--ocupada-texto); font-family: var(--f-texto); font-weight: 500; }
+.fila--completa .fila__libres b { color: var(--texto-3); }
+
+/* Sensor físico (HUE-000): el que está conectado al Arduino */
+.fisico { display: grid; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--borde); border-radius: var(--r-l); background: var(--sup-1); }
+.fisico__ver { --alto: 40px; justify-self: start; padding: 0 var(--e-4); font-size: 14px; }
+.fisico__cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.fisico__cabeza h2 { display: flex; align-items: center; gap: var(--e-2); font-size: 15px; font-weight: 600; }
+.fisico__cabeza h2 .cifras { color: var(--amarillo); font-size: 13px; font-weight: 500; }
+.estado-placa { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px;
+  border: 1px solid var(--borde-fuerte); font: 700 12px/1 var(--f-texto); letter-spacing: .04em; color: var(--texto-2); white-space: nowrap; }
+.estado-placa i { width: 6px; height: 6px; border-radius: 50%; background: var(--texto-3); }
+.estado-placa--directo { color: var(--texto); border-color: rgb(22 193 114 / .55); }
+.estado-placa--directo i { background: var(--verde); box-shadow: 0 0 0 3px var(--libre-suave); }
+.estado-placa--virtual { color: var(--amarillo); border-color: rgb(245 194 48 / .45); }
+.estado-placa--virtual i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--amarillo); }
+.fisico__estado { display: flex; align-items: center; gap: var(--e-3); }
+.fisico__estado strong { font: 600 20px/1 var(--f-titulo); }
+.fisico__estado span { color: var(--texto-2); font-size: 13.5px; }
+.marca-estado { position: relative; width: 14px; height: 14px; flex: none; }
+.marca-estado--libre { border-radius: 50%; background: var(--libre); }
+.marca-estado--ocupada { border-radius: 4px; background: var(--ocupada); }
+.marca-estado--sin { border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--sin-dato); }
+.medidor { display: grid; gap: 6px; }
+.medidor__fila { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--texto-2); }
+.medidor__fila .cifras { color: var(--texto); font-size: 14px; font-weight: 600; }
+.medidor__muestra { display: inline-block; width: 2px; height: 10px; margin-right: 6px; border-radius: 1px; background: var(--amarillo); vertical-align: -1px; }
+.medidor__barra { position: relative; height: 6px; border-radius: 3px; background: var(--sup-3); }
+.medidor__valor { position: absolute; inset: 0; border-radius: 3px; background: var(--texto-2);
+  clip-path: inset(0 calc(100% - var(--v, 0%)) 0 0 round 3px); transition: clip-path var(--t-medio) var(--salida); }
+.medidor__umbral { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--amarillo); }
+.medidor__escala { position: relative; height: 14px; font: 12px/1 var(--f-cifras); color: var(--texto-3); }
+.medidor__escala span { position: absolute; top: 0; }
+.medidor__escala span:last-child { right: 0; }
+.fisico__explica { color: var(--texto-3); font-size: 12.5px; }
+
+/* Extras: sonido y leyenda */
+.extras { display: grid; gap: var(--e-4); padding-top: var(--e-4); border-top: 1px solid var(--borde); }
+.leyenda { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); color: var(--texto-2); font-size: 13px; }
+.leyenda li { display: inline-flex; align-items: center; gap: var(--e-2); }
+.leyenda .marca-estado { width: 11px; height: 11px; }
+.marca-estado--fisica { border-radius: 50%; background: var(--libre); box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--amarillo); }
+
+/* QR para abrirlo en el móvil (solo en pantallas grandes) */
+.qr { display: none; margin: 0; }
+.qr img { width: 104px; height: 104px; border-radius: 12px; flex: none; }
+.qr figcaption { display: grid; gap: 4px; align-content: center; min-width: 0; }
+.qr strong { font: 600 15px/1.2 var(--f-titulo); }
+.qr .cifras { font-size: 12px; color: var(--texto-2); overflow-wrap: anywhere; }
+.qr small { color: var(--texto-2); font-size: 12px; line-height: 1.4; }  /* el amarillo es solo para la plaza física */
+
+.pie { color: var(--texto-3); font-size: 12.5px; display: grid; gap: 4px; }
+
+.sin-js { position: fixed; inset: auto 16px 16px; z-index: 2000; padding: 12px 16px; border-radius: 12px; background: var(--sup-2); }
+
+/* ---------- Escritorio y proyector: columna a la izquierda ---------- */
+@media (min-width: 900px) {
+  .pagina-mapa {
+    grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "barra barra" "panel mapa";
+  }
+  .barra { min-height: 64px; padding: 0 var(--e-5); }
+  .barra__icono { display: none; }
+  .barra__logo { display: block; }
+  .barra__titulo { padding-left: var(--e-3); border-left: 1px solid var(--borde-fuerte); color: var(--texto-2); font-weight: 500; font-size: 15px; }
+  .panel {
+    grid-area: panel; position: relative; z-index: 1; height: auto; transform: none !important; transition: none;
+    border-radius: 0; border-top: 0; border-right: 1px solid var(--borde); box-shadow: none; min-height: 0;
+  }
+  .hoja__asa { display: none; }
+  .panel__cuerpo { padding: var(--e-2) var(--e-5) var(--e-5); gap: var(--e-5); }
+  .resumen__cifra { font-size: 64px; }
+  .resumen h1 { font-size: 24px; }
+  .qr { display: flex; flex: none; gap: var(--e-4); align-items: center; margin: 0 var(--e-5) var(--e-5); padding: var(--e-3);
+    border: 1px solid var(--borde); border-radius: var(--r-l); background: var(--sup-1); }
+  .avisos { top: var(--e-3); left: auto; right: 64px; justify-items: end; }
+}
+
+/* Proyector (1600 px o más): todo un punto más grande para leerse desde el fondo de la sala */
+@media (min-width: 1600px) {
+  .pagina-mapa { grid-template-columns: 460px minmax(0, 1fr); }
+  .resumen__cifra { font-size: 80px; }
+  .resumen h1 { font-size: 28px; }
+  .fila__calle { font-size: 16px; }
+}
+
+@media (max-width: 419px) { .barra .idioma a[aria-current="true"] { display: none; } }
+
+@media (pointer: coarse) { .leaflet-control-zoom { display: none; } }
+
+/* Al reordenar el tablero (cambia el punto de partida) solo se mueven las filas */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(*) { animation-duration: var(--t-medio); animation-timing-function: var(--salida); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pm--libre .pm__halo { animation: none; opacity: .22; transform: scale(1.9); }
+}

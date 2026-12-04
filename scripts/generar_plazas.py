@@ -5,7 +5,7 @@ Lee la geometría de las calles de OpenStreetMap (API Overpass) y reparte las pl
 largo de unas calles elegidas, desplazadas hacia el lado donde se aparca. Escribe:
 
   data/russafa.json            plazas (la física y las simuladas), centro del mapa y punto de partida
-  data/russafa_calles.geojson  calles del barrio: plan B si no cargan las teselas del mapa
+  data/russafa_calles.geojson  calles del barrio: el plano que dibuja el mapa (sin teselas de terceros)
 
 Uso (solo hace falta volver a ejecutarlo si quieres cambiar de barrio o de calles):
 
@@ -52,7 +52,7 @@ CALLE_FISICA = "Carrer de Cadis"  # la plaza del Arduino: la de Cadis más cerca
 
 N_PLAZAS = 48             # total, contando la física
 RADIO_PLAZAS_M = 450      # solo se colocan plazas a esta distancia del mercado (zona compacta)
-RADIO_CALLES_M = 800      # calles que se guardan para el plan B sin internet
+RADIO_CALLES_M = 800      # calles que se guardan para el plano del mapa
 DESPLAZAMIENTO_M = 4.5    # de la línea central de la calle a la fila de coches aparcados
 MARGEN_CRUCE_M = 12       # para no poner plazas encima de un cruce
 TRAMO_MINIMO_M = 40       # tramos más cortos no reciben plazas

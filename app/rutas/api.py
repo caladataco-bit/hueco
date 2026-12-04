@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Request
+from fastapi.responses import FileResponse
 
 from ..reloj import ahora, iso
 
@@ -28,6 +29,13 @@ def barrio(request: Request) -> dict[str, Any]:
     b = request.app.state.barrio
     return {"barrio": b["barrio"], "centro": b["centro"], "zoom": b["zoom"],
             "punto_partida": b["punto_partida"], "fuente": b["fuente"]}
+
+
+@router.get("/calles")
+def calles(request: Request) -> FileResponse:
+    """Calles del barrio en GeoJSON (OpenStreetMap): el plano propio si no cargan las teselas."""
+    ajustes = request.app.state.ajustes
+    return FileResponse(ajustes.ruta(ajustes.calles_ruta), media_type="application/geo+json")
 
 
 @router.get("/estado")

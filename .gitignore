@@ -21,3 +21,6 @@ Thumbs.db
 .idea/
 .vscode/
 .claude/
+
+# Capturas de las revisiones de diseño (se rehacen en cada revisión)
+.impeccable/review/
