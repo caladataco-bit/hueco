@@ -18,6 +18,11 @@ colors:
   borde: "rgb(246 247 244 / .10)"
   borde-fuerte: "rgb(246 247 244 / .18)"
   linea-plaza: "rgb(246 247 244 / .30)"
+  calor-1: "#44536C"
+  calor-2: "#647289"
+  calor-3: "#8793A7"
+  calor-4: "#ABB5C5"
+  calor-5: "#D5DBE5"
 typography:
   display:
     fontFamily: "JetBrains Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
@@ -84,6 +89,18 @@ components:
     padding: "0 24px"
   boton-secundario-hover:
     backgroundColor: "{colors.superficie-3}"
+  boton-claro:
+    backgroundColor: "{colors.blanco-roto}"
+    textColor: "{colors.marino}"
+    rounded: "{rounded.m}"
+    height: "48px"
+    padding: "0 24px"
+  boton-claro-bajo:
+    backgroundColor: "{colors.blanco-roto}"
+    textColor: "{colors.marino}"
+    rounded: "12px"
+    height: "40px"
+    padding: "0 16px"
   boton-fantasma:
     textColor: "{colors.texto-2}"
     rounded: "{rounded.m}"
@@ -101,6 +118,22 @@ components:
     rounded: "{rounded.pildora}"
     height: "28px"
     padding: "0 11px 0 9px"
+  etiqueta-simulado:
+    textColor: "{colors.texto-3}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pildora}"
+    height: "20px"
+    padding: "0 7px"
+  segmentos:
+    backgroundColor: "{colors.marino-hondo}"
+    rounded: "12px"
+    padding: "3px"
+  segmento-activo:
+    backgroundColor: "{colors.superficie-3}"
+    textColor: "{colors.blanco-roto}"
+    rounded: "9px"
+    height: "34px"
+    padding: "0 10px"
   tarjeta:
     backgroundColor: "{colors.superficie-1}"
     rounded: "{rounded.l}"
@@ -132,7 +165,7 @@ La honestidad también es visual: lo simulado lleva su etiqueta («Demo», «VIR
 
 **Key Characteristics:**
 - Azul marino en capas (fondo hondo → marino → tres superficies), sin grises neutros.
-- Verde solo para «libre» y para la acción principal; rojo solo para «ocupada»; amarillo solo para la plaza física.
+- Verde solo para «libre» y para la acción que lleva a una plaza libre (en el panel de administración la acción principal es blanco roto); rojo solo para «ocupada»; amarillo solo para la plaza física.
 - Estado siempre por forma y texto además del color: punto redondo, cuadrado redondeado, cuadrado hueco.
 - Cifras en vivo en JetBrains Mono tabular que ruedan dígito a dígito.
 - La U de la plaza vista desde arriba como motivo: bahías del tablero y separadores de fila.
@@ -149,7 +182,7 @@ Una paleta de marca cerrada medida en los PNG del logo: marino de base, verde de
 - **Rojo Ocupada** (rojo-ocupada): plazas ocupadas en el mapa y en las bahías del tablero. Para texto pequeño sobre marino se usa **Rojo Ocupada Legible** (rojo-ocupada-texto), un punto más claro («Completo», aviso de plaza tachada).
 
 ### Tertiary
-- **Amarillo Pintura Vial** (amarillo-vial): reservado a la plaza física HUE-000 (anillo del marcador, borde de su chip, identificador del sensor) y a las marcas del medidor de distancia (umbral y muestra). Nada más.
+- **Amarillo Pintura Vial** (amarillo-vial): reservado a la plaza física HUE-000 (anillo del marcador, borde de su chip, identificador del sensor, píldora del estado de su placa) y a las marcas del medidor de distancia (umbral y muestra), incluida la línea de 40 cm de la gráfica del panel. Nada más.
 
 ### Neutral
 - **Azul Marino HUECO** (marino): fondo de la página, de la barra superior y de la hoja; es el azul del icono.
@@ -161,6 +194,7 @@ Una paleta de marca cerrada medida en los PNG del logo: marino de base, verde de
 - **Gris Eslogan** (gris-eslogan): el «APARCA A LA PRIMERA» del logotipo claro; no se usa para texto de interfaz.
 - **Bordes** (borde, borde-fuerte): blanco roto al 10 % para separar y al 18 % para contornos de elementos flotantes.
 - **Línea de Plaza** (linea-plaza): blanco roto al 30 %, la pintura de las bahías en U.
+- **Rampa de Calor** (calor-1 a calor-5): cinco pasos del marino al blanco roto, solo para el mapa de calor de ocupación del panel; cada paso es un tramo de 20 % del tiempo ocupada y el más claro es el más ocupado. Es un dato, no un estado: nunca verde ni rojo.
 
 ### Named Rules
 **The Color-Is-State Rule.** El color solo lleva estado. Verde = libre (o la acción que lleva a una libre), rojo = ocupada, amarillo = la plaza física. Un aviso, un enlace o una decoración nunca toman uno de estos colores.
@@ -176,7 +210,7 @@ Una paleta de marca cerrada medida en los PNG del logo: marino de base, verde de
 **Character:** Poppins es la geometría gruesa del logotipo y pone la voz de los titulares; Inter carga el texto con claridad a cualquier tamaño, y JetBrains Mono es la tipografía de los datos: cifras tabulares que no bailan al cambiar.
 
 ### Hierarchy
-- **Display** (JetBrains Mono 600, 52 px; 64 px desde 900 px y 80 px desde 1600 px; interlineado 1; −0,04 em): la cifra de plazas libres, en verde, dentro de la frase del titular.
+- **Display** (JetBrains Mono 600, 52 px; 64 px desde 900 px y 80 px desde 1600 px; interlineado 1; −0,04 em): la cifra de plazas libres, en verde, dentro de la frase del titular. En el panel de administración, la ocupación de ahora va a 56 px (52 px en el móvil) en blanco roto, con el «%» a la mitad en tinta 2, y la distancia del sensor a 88 px (72 px en el móvil).
 - **Headline** (Poppins 600, 22 px; 24 px en escritorio y 28 px en proyector; 1,15): el titular del resumen («plazas libres en Russafa»).
 - **Title** (Poppins 600, 16 px; 1,2): títulos de sección y de tarjeta («Libres por calle», «Ábrelo en tu móvil»); la calle de destino sube a 19 px.
 - **Body** (Inter 400, 16 px; 1,5): texto corrido. Las filas del tablero usan Inter 500 a 15 px (16 px en proyector), y las notas, de 12,5 a 14 px en las tintas 2 y 3.
@@ -196,6 +230,8 @@ Desde 900 px, una columna de 400 px a la izquierda con lo mismo y el QR fijo aba
 
 El ritmo es de múltiplos de 4 (4, 8, 12, 16, 24, 32 y 48 px): grupos apretados dentro de una tarjeta, 24 px entre bloques del panel. Las capas flotantes sobre el mapa (avisos, controles) respetan la hoja: el encuadre del mapa descuenta su altura visible.
 
+El panel de administración usa el mismo plano como mesa de trabajo. En escritorio lleva una barra de 64 px, un raíl de pestañas de 84 px (icono SVG y rótulo), un dock de 420 px con la pestaña activa y el plano en el resto. Por debajo de 1280 px el raíl baja a 80 px y el dock a 372 px. El dock se desplaza por dentro; la página no. Por debajo de 900 px todo se apila: barra fija de 56 px, plano de 42 dvh (mínimo 260 px), pestañas en una fila desplazable que se queda fija bajo la barra, y el contenido de la pestaña debajo. La barra del móvil se queda con el icono, la píldora de la placa y Salir, y la de alertas vuelve en cuanto hay una abierta.
+
 ## Elevation & Depth
 
 Profundidad por capas tonales: cada capa es el mismo marino un punto más claro (marino-hondo para el plano, marino para la página, superficie-1 a superficie-3 para lo que se apoya encima), separadas por bordes finos de blanco roto. Las sombras solo aparecen en lo que flota sobre el mapa (avisos, chip del sensor, tooltips, controles, hoja inferior) y siempre llevan desplazamiento y desenfoque.
@@ -209,7 +245,7 @@ Profundidad por capas tonales: cada capa es el mismo marino un punto más claro 
 
 ## Shapes
 
-Las esquinas salen del icono: su radio es el 26 % del lado. Los botones usan 14 px (el 26 % de un botón de 52 px), las tarjetas 20 px, los avisos 16 px, las filas, los botones de icono y los controles 12 px, y las píldoras y el selector de idioma son cápsulas. La hoja inferior tiene 24 px arriba.
+Las esquinas salen del icono: su radio es el 26 % del lado. Los botones usan 14 px (el 26 % de un botón de 52 px), las tarjetas 20 px, los avisos 16 px, las filas, los botones de icono y los controles 12 px, y las píldoras y el selector de idioma son cápsulas. La hoja inferior tiene 24 px arriba. Lo que va dentro de un control con aire alrededor es concéntrico: el segmento activo, a 3 px del borde de un control de 12 px, lleva 9 px, y los elementos de lista dentro de una tarjeta, 10 px. Las marcas de datos son casi rectas: celdas del mapa de calor de 3 px y muestras de leyenda y barras de 2 px.
 
 La U es el motivo: la plaza vista desde arriba. Cada plaza del tablero es una bahía en U (línea de 2 px al 30 %, abierta por arriba, esquinas inferiores de 5 px) con su estado dentro: punto verde si está libre y bloque rojo si está ocupada. Las filas del tablero se separan con una U muy plana: línea fina con dos patas de 5 px. En el mapa, libre es un círculo de 12 px con halo que late, ocupada un cuadrado de esquinas de 3 px y sin dato un cuadrado hueco con contorno gris. El sensor físico es un punto mayor (15 px) con anillo amarillo.
 
@@ -221,10 +257,12 @@ Firmes y directos: un solo botón principal por pantalla.
 - **Primary:** verde plaza libre con texto marino, Inter 600 15 px, icono SVG de 18 px; a todo el ancho en el panel («Llévame a la más cercana», «Abrir ruta en Google Maps»).
 - **Hover / Focus:** el principal se aclara un 8 % (brightness 1.08) y todos se encogen al 98 % al pulsar; foco con contorno blanco roto de 2 px y 3 px de separación.
 - **Secondary / Ghost:** secundario en superficie-2 con borde al 18 % («Ir a la siguiente»); fantasma sin fondo, en tinta 2, para acciones menores («Otra plaza»). Botón de icono de 40 px en superficie-2 para cerrar o encuadrar.
+- **Panel de administración:** ninguna acción del panel lleva a una plaza libre, así que la principal es blanco roto con texto marino («Dar de alta», «Guardar», «Entrar»), nunca verde. Se aclara un 6 % al pasar por encima. En barras y fichas se usa la versión baja: 40 px, esquinas de 12 px, Inter 600 14 px. Las acciones que fuerzan un estado («Ocupar», «Liberar») llevan delante la marca del estado al que llevan.
 
 ### Chips
 - **Style:** la píldora de estado es una cápsula de 28 px en superficie-1 con borde al 10 %, Inter 600 12 px y un punto de 8 px; «En vivo» lleva el punto verde con latido. El chip del sensor físico es marino con borde amarillo al 55 % y esquinas de 8 px.
 - **State:** el selector de idioma es una cápsula con la opción activa en superficie-3 y texto blanco roto; las inactivas en tinta 3.
+- **Simulado:** la etiqueta «Simulado» es una cápsula de 20 px sin fondo, con borde al 18 % y Inter 600 12 px en tinta 3, junto al nombre del dato. Va en cada cifra del panel que cuente plazas simuladas, también en la cifra grande de ocupación.
 
 ### Cards / Containers
 - **Corner Style:** 20 px (tarjetas del panel), 16 px (avisos).
@@ -245,6 +283,30 @@ Libre: círculo verde de 12 px con halo que late (3 s, escalonado en ángulo áu
 ### Avisos
 Una tarjeta flotante (superficie-2, 16 px, sombra flotante) con el icono, «Se acaba de liberar una plaza», la calle y la distancia, y un botón verde «Ir». Entran subiendo 8 px con un fundido; como mucho dos a la vez y solo para plazas a menos de 250 m. Se pausan con el ratón o el foco encima.
 
+### Controles segmentados
+Para elegir una opción entre pocas (velocidad del simulador, estado de un lead, tipo de plaza). Es una cápsula de 12 px en marino hondo con borde al 10 % y 3 px de aire. La opción activa sube a superficie-3 con texto blanco roto, y las demás quedan en tinta 3 (Inter 600 13 px, 34 px de alto). Los interruptores del panel van en blanco roto cuando están encendidos, nunca en verde.
+
+### Desplegables
+«Ver las lecturas como tabla», «Puertos USB vistos» y «Dados de baja» se abren con un chevron dibujado de 14 px (una máscara SVG del color del texto) que gira 90° al abrir. No llevan el triángulo del navegador.
+
+### Panel de administración
+El plano de Russafa es la mesa de trabajo, y cada pestaña le cambia la lente:
+- **Arduino:** vuela a HUE-000.
+- **Alertas:** deja encendidos solo los sensores mudos.
+- **Plazas:** pone la mira para colocar uno nuevo con un clic.
+- **Resumen:** vuelve a la vista de conjunto.
+
+Un chip «Lente: …» arriba a la izquierda dice qué se está viendo. La plaza elegida abre su ficha, el inspector: una tarjeta flotante de 352 px arriba a la derecha (marino, 20 px, borde al 18 %, sombra flotante), que en el móvil pasa a hoja inferior.
+
+Las piezas del panel:
+- **Medida:** la distancia del sensor en Mono grande.
+- **Medidor:** una barra de 0 a 300 cm en blanco roto con la marca amarilla de 40 cm. La tarjeta de la medida se tiñe de rojo (12 %, borde al 35 %) solo cuando el Arduino dice OCUPADA:1; la barra no cambia nunca de color.
+- **Gráfica de 60 s:** una línea blanca de 2 px sobre marino hondo, con la línea amarilla del umbral y las franjas de «ocupada» en rojo muy apagado. La escala vertical es la menor (100, 150, 200 o 300 cm) en la que cabe el último minuto.
+- **Consola serie:** en Mono. La dirección se dibuja con flechas (→ enviado, ← recibido), nunca con colores, y las líneas del sondeo automático van al 55 %.
+- **Mapa de calor:** 7 × 24 celdas con la rampa de calor, que se lee como una tabla de verdad.
+
+**The Lens Rule.** Lo que la pestaña no mira baja al 16 % de opacidad en el plano; la plaza elegida nunca se apaga.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -254,11 +316,13 @@ Una tarjeta flotante (superficie-2, 16 px, sombra flotante) con el icono, «Se a
 - **Do** separar capas por tono del marino y bordes de blanco roto al 10–18 %; sombras solo en lo que flota, con desplazamiento y desenfoque.
 - **Do** mantener las esquinas en la familia del icono: 14 px en botones, 20 px en tarjetas, cápsulas en píldoras.
 - **Do** dar al mapa todo el campo en el móvil y dejar el resto en la hoja inferior.
+- **Do** poner la etiqueta «Simulado» en cada cifra del panel que cuente plazas simuladas, y decir qué cuenta («47 plazas simuladas y HUE-000 (virtual)»).
 
 ### Don't:
 - **Don't** añadir colores fuera de los seis de la marca ni grises neutros.
 - **Don't** usar el amarillo vial para nada que no sea la plaza física y su medidor: ni avisos, ni enlaces, ni decoración.
 - **Don't** comunicar libre u ocupada solo con color.
 - **Don't** pintar el medidor de distancia de verde o rojo: la distancia es un dato y la ocupación la decide el sensor.
+- **Don't** usar el verde en botones o interruptores del panel de administración: allí ninguna acción lleva a una plaza libre.
 - **Don't** cargar fuentes, librerías ni teselas desde un CDN o un servicio con clave: todo va en local.
 - **Don't** caer en la plantilla genérica ni en la web municipal antigua: nada de rejillas de tarjetas con icono, gradientes, texto en degradado o cristal decorativo.

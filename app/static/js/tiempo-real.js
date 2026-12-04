@@ -1,8 +1,9 @@
 /* Conexión en tiempo real con el servidor (WebSocket), con reconexión automática.
-   El servidor manda {"tipo": "...", "datos": ...}: primero la foto completa y después cada cambio. */
+   El servidor manda {"tipo": "...", "datos": ...}: primero la foto completa y después cada cambio.
+   Si el servidor cierra con 4401 (el panel sin sesión), no se reintenta: se llama a alNoAutorizado. */
 window.Hueco = window.Hueco || {};
 
-Hueco.conectar = function (ruta, { alMensaje, alEstado = () => {} }) {
+Hueco.conectar = function (ruta, { alMensaje, alEstado = () => {}, alNoAutorizado = null }) {
   let ws = null;
   let espera = 1000;
   let latido = null;
@@ -22,9 +23,13 @@ Hueco.conectar = function (ruta, { alMensaje, alEstado = () => {} }) {
       const { tipo, datos } = JSON.parse(evento.data);
       if (tipo !== "pong") alMensaje(tipo, datos);
     };
-    ws.onclose = () => {
+    ws.onclose = (evento) => {
       clearInterval(latido);
       alEstado(false);
+      if (evento.code === 4401 && alNoAutorizado) {
+        alNoAutorizado();
+        return;
+      }
       reintento = setTimeout(abrir, espera);
       espera = Math.min(espera * 2, 15000);
     };

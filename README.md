@@ -98,6 +98,11 @@ tarjeta **Sensor físico** del panel dicen **EN DIRECTO**, y la plaza cambia en 
 por encima (a menos de 40 cm, ocupada). Si desenchufas la placa, pasa a la placa virtual (etiquetada **VIRTUAL**); al volver a
 enchufarla, la web la encuentra en un par de segundos.
 
+En el panel de administración (<http://127.0.0.1:8000/admin>, pestaña **Arduino**) se ve el puerto,
+si el saludo ha ido bien, el log serie en directo (→ lo enviado, ← lo recibido), la distancia en
+grande con la línea de 40 cm y la gráfica del último minuto. También hay botones para mandar `0`,
+`1` y `2` y un campo para mandar cualquier carácter (por ejemplo `x` → `ERR Unknown`).
+
 ### 3.4 Cómo saber cuál es el puerto
 
 No hace falta para que funcione (se detecta solo), pero sirve para el IDE y para `SERIAL_PUERTO`:
@@ -126,9 +131,10 @@ nunca (sin placa, la plaza sale «sin dato»).
 
 ## 4. Qué funciona ahora
 
-> Estado: **fase 3 de 6** (backend, simulador, conexión con el Arduino y mapa público).
+> Estado: **fase 4 de 6** (backend, simulador, conexión con el Arduino, mapa público y panel de administración).
 
 - <http://127.0.0.1:8000/mapa> · **«Encuentra hueco»**, el mapa público en vivo de Russafa (ver abajo).
+- <http://127.0.0.1:8000/admin> · **panel de administración**, con contraseña (ver abajo).
 - <http://127.0.0.1:8000> · página provisional: contadores en directo y la plaza del Arduino (en la fase 5 será la landing).
 - <http://127.0.0.1:8000/api/docs> · documentación interactiva de la API (puedes probar cada llamada).
 - API: `/api/plazas`, `/api/resumen`, `/api/barrio`, `/api/estado`, `/api/placa`, `/api/calles` (plano de calles).
@@ -149,6 +155,32 @@ nunca (sin placa, la plaza sale «sin dato»).
   una columna con el QR.
 - Funciona sin Internet: el plano de calles es propio (de OpenStreetMap) y las librerías y fuentes
   van en `app/static/vendor/`.
+
+### El panel de administración
+
+Entra en <http://127.0.0.1:8000/admin> con la contraseña que pusiste la primera vez que arrancaste
+`run.py` (se cambia con `python3 run.py password`). En `.env` solo se guarda su hash; la sesión dura
+12 horas y «Salir» la cierra. El plano de Russafa es la mesa de trabajo: cada pestaña le cambia lo
+que enseña.
+
+- **Resumen**: ocupación de ahora, sensores con señal, rotación, tiempo medio ocupada y el mapa de
+  calor de ocupación por día y hora. Abajo, **exportar a CSV** el historial de eventos (eliges los
+  días) y los leads; se abren bien con Excel.
+- **Arduino**: la placa en directo (ver 3.3). El plano vuela a HUE-000.
+- **Plazas**: lista y ficha de cada sensor (calle, coordenadas, estado, batería y carga solar
+  simuladas, último dato). **Alta**: pulsa «Añadir sensor» y haz clic en el plano, sobre una calle;
+  la calle sale sola. También edición y baja.
+- **Simulador**: pausar o seguir, velocidad (×1, ×5, ×15, ×60, ×240 u otra), forzar la hora punta, ocupar o liberar
+  plazas a mano y **Reset demo**, que deja las plazas simuladas como recién arrancadas y rehace el
+  historial.
+- **Alertas**: avisa si un sensor lleva más de X minutos sin dar señal (por defecto 5; se cambia ahí
+  mismo). Para probarlo, elige una plaza simulada y pulsa «Simular fallo». Si el portátil se duerme,
+  al despertar no salta ninguna alerta falsa: el silencio se cuenta desde que vuelve.
+- **Leads**: ayuntamientos que piden un piloto, con estado (nuevo, contactado, reunión, cerrado) y
+  notas que se guardan solas. Por ahora se añaden a mano; en la fase 5 llegarán desde la landing.
+
+Todo lo que sale de plazas simuladas lleva la etiqueta **Simulado**, también la cifra grande de
+ocupación. Sin Arduino, la placa sale como **VIRTUAL** y sus datos no cuentan como reales.
 
 ### Abrirlo en los móviles (QR)
 
@@ -182,6 +214,8 @@ nunca (sin placa, la plaza sale «sin dato»).
 | `POLLING_MS` | `500` | Cada cuánto se pregunta a la placa |
 | `UMBRAL_CM` | `40` | Solo para dibujar la línea de la gráfica (el umbral real está en el sketch) |
 | `SIM_VELOCIDAD` | `15` | Lo rápido que va la simulación (1 = tiempo real) |
+| `ALERTA_SIN_DATOS_MIN` | `5` | Minutos sin señal para que salte una alerta (luego se cambia en el panel) |
+| `ADMIN_PASSWORD_HASH`, `SECRET_KEY` | *(los pone `run.py`)* | Hash de la contraseña del admin y clave de las sesiones. No los escribas a mano: usa `python3 run.py password` |
 | `URL_PUBLICA` | *(vacío)* | Dirección pública del QR del mapa (p. ej. un túnel `https://`). Vacía = la de la Wi-Fi con `--lan` |
 
 Nunca subas `.env` a git: ya está en `.gitignore`.
@@ -204,12 +238,18 @@ app/
     servicio.py           puente entre la conexión y la web
     diagnostico.py        lo que hace «python3 run.py placa»
   simulador.py            plazas simuladas e historial sintético
+  tareas.py               tareas de fondo: latidos de los sensores y revisión de alertas
   tiempo_real.py          WebSocket
-  rutas/                  API, WebSocket, páginas y QR
+  sesion.py               sesión del admin (contraseña hasheada, cookie firmada)
+  alertas.py              alertas por sensores sin señal
+  estadisticas.py         mapa de calor, rotación y tiempo medio (del historial sintético)
+  leads.py, exportar.py   leads de ayuntamientos y CSV
+  panel.py                fotos del estado para el tiempo real y el reset de la demo
+  rutas/                  API, WebSocket, páginas y QR (admin.py y admin_api.py: el panel)
   i18n.py                 textos de la web en español e inglés
-  templates/              HTML (base.html común, mapa.html)
-  static/css/             hueco.css (sistema visual común) y mapa.css
-  static/js/              tiempo-real.js (WebSocket con reconexión) y mapa.js
+  templates/              HTML (base.html común, mapa.html, admin.html, admin_entrar.html)
+  static/css/             hueco.css (sistema visual común), plano.css (el plano), mapa.css y admin.css
+  static/js/              tiempo-real.js (WebSocket con reconexión), comun.js (piezas comunes), mapa.js y admin.js
   static/vendor/          Leaflet, Alpine.js y fuentes, en local (sin CDN)
 assets/brand/             logo e icono (PNG originales y redibujo en SVG), favicon
 data/russafa.json         plazas sobre calles reales (generadas desde OpenStreetMap)

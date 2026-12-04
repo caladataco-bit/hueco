@@ -56,7 +56,8 @@ cuenta: solo contesta cuando le preguntas.
 ## Arquitectura
 - **Backend:** FastAPI + SQLModel (SQLite en `data/hueco.db`) + pyserial. Python ≥ 3.11 (probado con 3.15).
 - **Tiempo real:** WebSocket `/ws` (canal público) y `/ws/admin` (log serie, distancia, alertas).
-- **Frontend:** plantillas Jinja + Alpine.js + Leaflet + Chart.js, sin Node ni compilación.
+- **Frontend:** plantillas Jinja + Alpine.js + Leaflet, sin Node ni compilación. Las gráficas son
+  SVG/CSS propios (sin Chart.js: el encargo decía «Chart.js o similar» y así no hay nada que descargar).
 - `app/estado.py` es el único sitio que cambia el estado de una plaza: guarda el `Evento`,
   actualiza el `Sensor` y avisa por WebSocket. Lo usan el simulador, la conexión serie y el admin.
 - `app/arduino/`: `protocolo.py` (parser puro), `puertos.py` (candidatos USB, apertura exclusiva,
@@ -67,9 +68,18 @@ cuenta: solo contesta cuando le preguntas.
   `servicio.py` (puente hilo → bucle asyncio) y `diagnostico.py` (`run.py placa`).
 - `PLACA_MODO`: `auto` (real si está, si no virtual), `real`, `virtual` (tests: nunca toca puertos).
   Origen de los eventos de HUE-000: `arduino` (handshake OK) o `virtual`.
-- Frontend: `app/templates/base.html` (común) y `mapa.html`; `app/static/css/hueco.css` (tokens y
-  componentes comunes: **seguir `DESIGN.md`** en admin, landing y pitch) y `mapa.css`;
-  `app/static/js/tiempo-real.js` (WebSocket con reconexión) y `mapa.js` (componente Alpine `mapa`).
+- Frontend: `app/templates/base.html` (común), `mapa.html`, `admin.html` y `admin_entrar.html`;
+  `app/static/css/hueco.css` (tokens y componentes comunes: **seguir `DESIGN.md`** en admin, landing
+  y pitch), `plano.css` (el plano de Leaflet, común), `mapa.css` y `admin.css`;
+  `app/static/js/tiempo-real.js` (WebSocket con reconexión), `comun.js` (cifras que ruedan,
+  marcadores y plano, comunes), `mapa.js` (componente Alpine `mapa`) y `admin.js` (componente `admin`).
+- Admin (`/admin`): `sesion.py` (hash scrypt en `.env`, cookie firmada de 12 h, SameSite strict,
+  freno de intentos, mismo origen), `rutas/admin.py` (páginas) y `rutas/admin_api.py` (API; las
+  rutas que tocan el estado son `async` para correr en el bucle), `alertas.py` (sensores sin señal más
+  de X min), `estadisticas.py` (mapa de calor, rotación, tiempo medio: del historial sintético),
+  `leads.py`, `exportar.py` (CSV para Excel: «;», BOM, celdas protegidas), `panel.py` (fotos del
+  estado y reset demo) y `tareas.py` (latidos cada 30 s y revisión de alertas cada 10 s).
+  Cada pestaña del panel cambia la «lente» del plano (DESIGN.md, *The Lens Rule*).
 - `app/i18n.py`: textos ES/EN (`comun`, `mapa`, `js`; los dos idiomas con las mismas claves, hay test).
   Idioma: `?lang=` → cookie `hueco_idioma` → `Accept-Language` → español.
 - Marca en `assets/brand/` (servida en `/marca`): PNG originales del equipo (no tocar: llevan
@@ -104,6 +114,16 @@ cuenta: solo contesta cuando le preguntas.
 - Alpine 3: los `$refs` no existen aún en `init()` (usar `$nextTick`); `x-show` enseña el elemento en
   el siguiente frame, así que para medir o encuadrar usar `despues()` (`$nextTick` + doble
   `requestAnimationFrame`); `:class` con arrays mete los valores falsos: devolver cadenas.
+  `:style` en cadena pisa el `display: none` de `x-show`: usar la forma de objeto. Un `x-model`
+  sobre un objeto que puede ser `null` va dentro de `<template x-if>`.
+- Estáticos con `Cache-Control: no-cache` (clase `Estaticos` en `main.py`): el navegador revalida y
+  nunca se queda con un CSS o JS viejo tras actualizar.
+- En el panel, el dock y el raíl llevan `position: relative`: si no, los textos `.solo-lectores`
+  (absolutos) se escapan del contenedor con scroll y alargan la página.
+- Portátil dormido: al despertar, todos los sensores parecían mudos a la vez y saltaban alertas
+  falsas. `tareas.vigilar_alertas` detecta la pausa (más de 1 min entre revisiones) y
+  `VigilanteAlertas.tras_pausa()` cuenta el silencio desde la vuelta; las alertas que ya estaban
+  abiertas siguen abiertas. Con `--reload`, tocar un `.py` reinicia el servidor y el simulador.
 - Geolocalización solo en contexto seguro (HTTPS o localhost): por la Wi-Fi en `http://` el mapa sale
   del Mercat de Russafa y lo explica.
 - Capturas con el navegador integrado: con el panel oculto la página va en segundo plano y las
@@ -116,7 +136,7 @@ cuenta: solo contesta cuando le preguntas.
 - [x] Fase 1: backend + simulador + BD
 - [x] Fase 2: conexión serie real + tests del parser
 - [x] Fase 3: marca + mapa público «Encuentra hueco»
-- [ ] Fase 4: admin
+- [x] Fase 4: admin (login, resumen, plazas, Arduino en directo, simulador, alertas, leads, CSV)
 - [ ] Fase 5: landing
 - [ ] Fase 6: modo pitch y pulido
 

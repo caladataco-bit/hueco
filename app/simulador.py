@@ -207,6 +207,51 @@ class Simulador:
         self._programar(plaza, time.monotonic(), ahora())
         return True
 
+    def al_azar(self, ocupada: bool) -> str | None:
+        """Ocupa (o libera) a mano una plaza simulada al azar de las que están al revés."""
+        candidatas = [p for p in self.plazas() if p.ocupada is (not ocupada) and p.id not in self.sin_senal]
+        if not candidatas:
+            return None
+        plaza = self.rng.choice(candidatas)
+        self.forzar(plaza.id, ocupada)
+        return plaza.id
+
+    def incorporar(self, sensor_id: str) -> None:
+        """Una plaza simulada nueva (o que vuelve) empieza según la demanda de ahora y da señal."""
+        plaza = self.estado.plazas.get(sensor_id)
+        if plaza is None or plaza.tipo != "simulado" or plaza.estado != "activo":
+            return
+        momento = ahora()
+        self.estado.registrar(sensor_id, self.rng.random() < demanda(momento, self.hora_punta), "simulador")
+        if plaza.bateria_pct is None:
+            plaza.bateria_pct = round(self.rng.uniform(60, 100), 1)
+        self._programar(plaza, time.monotonic(), momento)
+
+    def fallar(self, sensor_id: str, fallo: bool) -> bool:
+        """Simula que un sensor deja de dar señal (para probar las alertas) o lo repara."""
+        plaza = self.estado.plazas.get(sensor_id)
+        if plaza is None or plaza.tipo != "simulado" or plaza.estado != "activo":
+            return False
+        if fallo:
+            self.sin_senal.add(sensor_id)
+        elif sensor_id in self.sin_senal:
+            self.sin_senal.discard(sensor_id)
+            self.incorporar(sensor_id)  # vuelve con un estado nuevo y da señal al momento
+        return True
+
+    def reiniciar(self, velocidad: float, activo: bool) -> None:
+        """Para el «reset demo»: controles como en .env, sin hora punta ni fallos, todo reprogramado."""
+        t = time.monotonic()
+        self.hora_punta = False
+        self.sin_senal.clear()
+        self.cambios = 0
+        self._proximo = {}
+        self.velocidad = min(max(float(velocidad), VELOCIDAD_MIN), VELOCIDAD_MAX)
+        self.activo = activo
+        self._pausa_desde = None if activo else t
+        self._ultimo_latido = t
+        self.preparar()
+
     def latidos(self) -> None:
         """Los sensores simulados «dan señal» y su batería solar simulada se actualiza."""
         t, momento = time.monotonic(), ahora()

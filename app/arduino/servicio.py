@@ -49,6 +49,14 @@ class ServicioPlaca:
         return {"sensor_id": self.sensor_id, "conexion": info["conexion"], "virtual": info["virtual"],
                 "en_directo": info["en_directo"], "sin_senal": info["sin_senal"]}
 
+    def notas(self) -> list[dict[str, Any]]:
+        """Las últimas líneas del log serie (para el panel del Arduino)."""
+        return self.conexion.notas()
+
+    def buscar_ahora(self) -> None:
+        """Vuelve a probar los puertos que fallaron (botón «Buscar placa» del admin)."""
+        self.conexion.buscar_ahora()
+
     async def enviar(self, comando: str, espera_s: float = 6.0) -> Intercambio:
         """Comando manual desde el admin: se manda entre dos vueltas del sondeo."""
         return await asyncio.wait_for(asyncio.wrap_future(self.conexion.enviar(comando)), espera_s)
@@ -80,5 +88,6 @@ class ServicioPlaca:
         self._hub.emitir(ADMIN, "lectura", lectura.a_dict())
 
     def _avisar_estado(self) -> None:
-        self._hub.emitir(ADMIN, "placa", self.info())
+        # El admin recibe los dos mensajes (está en los dos canales): por eso se llaman distinto
+        self._hub.emitir(ADMIN, "conexion", self.info())
         self._hub.emitir(PUBLICO, "placa", self.publico())

@@ -1,0 +1,71 @@
+/* HUECO · el plano de Russafa con Leaflet: lo comparten el mapa público y el panel.
+   Calles con su anchura real (las dibuja comun.js), sus nombres y los marcadores de las plazas. */
+
+/* ---------- Leaflet con los colores de la marca ---------- */
+.leaflet-container { background: var(--fondo-hondo); font: 13px/1.4 var(--f-texto); outline-offset: -3px; }
+.leaflet-control-attribution {
+  background: rgb(10 20 34 / .82) !important; color: var(--texto-3) !important;
+  font: 10.5px/1.6 var(--f-texto); padding: 1px 8px !important; border-radius: 8px 0 0 0;
+}
+.leaflet-control-attribution a { color: var(--texto-2) !important; }
+.leaflet-top.leaflet-right .leaflet-control-attribution { border-radius: 0 0 0 8px; }
+.leaflet-bar { border: 1px solid var(--borde-fuerte) !important; border-radius: 12px !important; overflow: hidden;
+  box-shadow: var(--sombra-1) !important; }
+.leaflet-bar a { width: 38px !important; height: 38px !important; line-height: 36px !important;
+  background: var(--sup-2) !important; color: var(--texto) !important; border-bottom: 1px solid var(--borde) !important;
+  font: 400 20px/36px var(--f-texto) !important; }
+.leaflet-bar a:hover { background: var(--sup-3) !important; }
+.leaflet-bar a.leaflet-disabled { color: var(--texto-3) !important; }
+.leaflet-tooltip {
+  background: var(--sup-2); color: var(--texto); border: 1px solid var(--borde-fuerte); border-radius: 10px;
+  box-shadow: var(--sombra-1); font: 500 13px/1.35 var(--f-texto); padding: 6px 10px;
+}
+.leaflet-tooltip-top::before { border-top-color: var(--borde-fuerte); }
+.leaflet-tooltip b { font-weight: 600; }
+.leaflet-tooltip small { color: var(--texto-2); font-size: 12px; }
+
+/* Nombres de calle sobre el plano (se ocultan si no caben o se pisan) */
+.calle-etiqueta span {
+  position: absolute; white-space: nowrap; pointer-events: none;
+  font: 500 12px/1 var(--f-texto); letter-spacing: .01em; color: var(--texto-3);
+  transition: opacity var(--t-medio) ease;
+}
+.calle-etiqueta--secondary span { font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-2); }
+.calle-etiqueta span.oculta { opacity: 0; }
+
+/* ---------- Marcadores: libre = el punto del logo; ocupada = la caja del icono ---------- */
+.pm-envoltorio { background: none; border: 0; }
+.pm { position: relative; display: grid; place-items: center; width: 28px; height: 28px;
+  transition: opacity var(--t-medio) ease, transform var(--t-medio) var(--salida); }
+.pm__forma { position: relative; z-index: 1; display: block; width: 11px; height: 11px;
+  transition: border-radius var(--t-medio) var(--salida), background-color var(--t-rapido) ease; }
+.pm__halo { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: var(--libre); opacity: 0; pointer-events: none; }
+.pm--libre .pm__forma { width: 12px; height: 12px; border-radius: 50%; background: var(--libre);
+  box-shadow: 0 0 0 2px var(--fondo-hondo); }
+.pm--libre .pm__halo { animation: latido 3s var(--salida) infinite; animation-delay: var(--retraso, 0s); }
+.pm--ocupada .pm__forma { border-radius: 3px; background: var(--ocupada); box-shadow: 0 0 0 2px var(--fondo-hondo); }
+.pm--sin .pm__forma { border-radius: 3px; background: var(--fondo-hondo); box-shadow: inset 0 0 0 1.5px var(--sin-dato), 0 0 0 2px var(--fondo-hondo); }
+.pm--recien .pm__forma { animation: brota var(--t-lento) var(--salida); }
+.pm--recien .pm__halo { animation: latido 1.4s var(--salida) 3; }
+
+/* La plaza física (HUE-000): anillo amarillo de pintura vial y chip con su ID y el estado de la placa */
+.pm--fisica .pm__forma { width: 15px; height: 15px; box-shadow: 0 0 0 2px var(--fondo-hondo), 0 0 0 4px var(--amarillo); }
+.pm--fisica.pm--ocupada .pm__forma, .pm--fisica.pm--sin .pm__forma { border-radius: 4px; }
+.pm__chip {
+  position: absolute; right: 26px; top: 50%; transform: translateY(-50%); display: none; align-items: center; gap: 6px;
+  padding: 3px 8px 3px 7px; border: 1px solid rgb(245 194 48 / .55); border-radius: 8px; background: var(--fondo);
+  box-shadow: var(--sombra-1); white-space: nowrap; font: 600 12px/1.3 var(--f-texto); letter-spacing: .02em; color: var(--texto);
+}
+.pm--fisica .pm__chip { display: inline-flex; }
+.pm__chip--derecha { right: auto; left: 26px; }
+.pm__chip--abajo { right: auto; left: 50%; top: 30px; transform: translateX(-50%); }
+.pm__chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--texto-3); }
+.pm__chip--directo i { background: var(--verde); box-shadow: 0 0 0 3px var(--libre-suave); }
+.pm__chip--virtual i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--amarillo); }
+
+@media (pointer: coarse) { .leaflet-control-zoom { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pm--libre .pm__halo { animation: none; opacity: .22; transform: scale(1.9); }
+}

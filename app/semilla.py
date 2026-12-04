@@ -12,7 +12,8 @@ from sqlmodel import select
 
 from .config import Ajustes
 from .db import sesion
-from .models import Evento, Sensor
+from .estadisticas import CLAVE_FIN_HISTORIAL
+from .models import Ajuste, Evento, Sensor
 from .reloj import ahora
 from .simulador import generar_historial
 
@@ -48,7 +49,7 @@ def crear_sensores(ajustes: Ajustes) -> None:
     log.info("Creadas %d plazas en %s", len(barrio["plazas"]), barrio["barrio"])
 
 
-def asegurar_historial(ajustes: Ajustes, forzar: bool = False) -> None:
+def asegurar_historial(ajustes: Ajustes, forzar: bool = False) -> int:
     """Genera el historial sintético de los últimos días si no hay o se ha quedado viejo.
 
     También borra lo simulado en directo en sesiones anteriores, para que no se solape con el
@@ -58,7 +59,7 @@ def asegurar_historial(ajustes: Ajustes, forzar: bool = False) -> None:
     with sesion() as s:
         ultimo = s.exec(select(func.max(Evento.ts)).where(Evento.origen == "historico")).one()
         if not forzar and ultimo is not None and hasta - ultimo < timedelta(hours=HISTORIAL_CADUCA_H):
-            return
+            return 0
         simuladas = s.exec(select(Sensor).where(Sensor.tipo == "simulado", Sensor.estado != "baja")).all()
         s.execute(delete(Evento).where(Evento.origen.in_(("historico", "simulador", "manual", "virtual"))))
         desde = hasta - timedelta(days=ajustes.sim_dias_historial)
@@ -70,6 +71,9 @@ def asegurar_historial(ajustes: Ajustes, forzar: bool = False) -> None:
             sensor.ocupada, sensor.ultimo_cambio = finales[sensor.id]
             sensor.ultimo_ping = hasta
             s.add(sensor)
+        # Hasta dónde llega el historial: las estadísticas del admin no cuentan más allá
+        s.merge(Ajuste(clave=CLAVE_FIN_HISTORIAL, valor=hasta.isoformat()))
         s.commit()
     log.info("Historial simulado: %d eventos de %d plazas (%d días)",
              len(eventos), len(simuladas), ajustes.sim_dias_historial)
+    return len(eventos)

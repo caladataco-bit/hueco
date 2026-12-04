@@ -78,6 +78,7 @@ class EstadoPlazas:
                 # Lo guardado de la sesión anterior puede estar viejo: hasta que el Arduino (o la
                 # placa virtual) conteste, la plaza física queda «sin dato», nunca inventada.
                 plaza.ocupada = plaza.distancia_cm = None
+                plaza.ultimo_ping = None  # las alertas cuentan desde este arranque, no desde el anterior
 
     # ---------- Consultas ----------
     def lista(self) -> list[dict[str, Any]]:
@@ -157,6 +158,55 @@ class EstadoPlazas:
                 s.commit()
         self.hub.emitir(PUBLICO, "plaza", plaza.a_dict())
         self.hub.emitir(PUBLICO, "resumen", self.resumen())
+
+    # ---------- Alta, edición y baja de sensores (desde el admin) ----------
+    def editar(self, sensor_id: str, *, calle: str | None = None, lat: float | None = None,
+               lng: float | None = None, estado: str | None = None) -> Sensor | None:
+        """Cambia los datos de un sensor (nunca su ocupación), lo guarda y avisa a los mapas.
+
+        estado: «activo», «mantenimiento» (sale del recuento: en el mapa, sin dato) o «baja» (sale
+        del mapa; sus eventos se conservan y se puede reactivar).
+        """
+        with sesion() as s:
+            sensor = s.get(Sensor, sensor_id)
+            if sensor is None:
+                return None
+            if calle is not None:
+                sensor.calle = calle
+            if lat is not None and lng is not None:
+                sensor.lat, sensor.lng = lat, lng
+            if estado is not None:
+                sensor.estado = estado
+            s.add(sensor)
+            s.commit()
+
+        plaza = self.plazas.get(sensor_id)
+        if sensor.estado == "baja":
+            if plaza is not None:
+                del self.plazas[sensor_id]
+                self.hub.emitir(PUBLICO, "plaza", {"id": sensor_id, "estado": "baja"})
+                self.hub.emitir(PUBLICO, "resumen", self.resumen())
+            return sensor
+        if plaza is None:  # estaba de baja y vuelve: entra «sin dato» hasta su primera lectura
+            plaza = Plaza.desde_sensor(sensor)
+            plaza.ocupada = plaza.distancia_cm = plaza.ultimo_ping = None
+            self.plazas[sensor_id] = plaza
+        else:
+            plaza.calle, plaza.lat, plaza.lng, plaza.estado = sensor.calle, sensor.lat, sensor.lng, sensor.estado
+        self.hub.emitir(PUBLICO, "plaza", plaza.a_dict())
+        self.hub.emitir(PUBLICO, "resumen", self.resumen())
+        return sensor
+
+    def alta(self, sensor: Sensor) -> Plaza:
+        """Un sensor recién dado de alta entra en el mapa, «sin dato» hasta que dé su primera lectura."""
+        with sesion() as s:
+            s.add(sensor)
+            s.commit()
+        plaza = Plaza.desde_sensor(sensor)
+        self.plazas[sensor.id] = plaza
+        self.hub.emitir(PUBLICO, "plaza", plaza.a_dict())
+        self.hub.emitir(PUBLICO, "resumen", self.resumen())
+        return plaza
 
     def guardar_latidos(self) -> None:
         """Pasa a la BD lo que solo estaba en memoria: último ping, distancia y batería."""

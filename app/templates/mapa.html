@@ -5,6 +5,7 @@
 
 {% block cabeza %}
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/css/plano.css">
   <link rel="stylesheet" href="/static/css/mapa.css">
 {% endblock %}
 
@@ -205,6 +206,7 @@
 <script type="application/json" id="config-mapa">{{ config_js | tojson }}</script>
 <script src="/static/vendor/leaflet/leaflet.js" defer></script>
 <script src="/static/js/tiempo-real.js" defer></script>
+<script src="/static/js/comun.js" defer></script>
 <script src="/static/js/mapa.js" defer></script>
 <script src="/static/vendor/alpine/alpine.min.js" defer></script>
 {% endblock %}

@@ -205,6 +205,41 @@ a:hover { text-decoration-color: currentColor; }
 .interruptor input:checked + .interruptor__pista::after { transform: translateX(16px); background: var(--verde); }
 .interruptor input:focus-visible + .interruptor__pista { outline: 2px solid var(--blanco); outline-offset: 3px; }
 
+/* ---------- Estado de la placa, marca de estado y medidor de distancia (mapa y panel) ---------- */
+.estado-placa { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px;
+  border: 1px solid var(--borde-fuerte); font: 700 12px/1 var(--f-texto); letter-spacing: .04em; color: var(--texto-2); white-space: nowrap; }
+.estado-placa i { width: 6px; height: 6px; border-radius: 50%; background: var(--texto-3); }
+.estado-placa--directo { color: var(--texto); border-color: rgb(22 193 114 / .55); }
+.estado-placa--directo i { background: var(--verde); box-shadow: 0 0 0 3px var(--libre-suave); }
+.estado-placa--virtual { color: var(--amarillo); border-color: rgb(245 194 48 / .45); }
+.estado-placa--virtual i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--amarillo); }
+.marca-estado { position: relative; width: 14px; height: 14px; flex: none; }
+.marca-estado--libre { border-radius: 50%; background: var(--libre); }
+.marca-estado--ocupada { border-radius: 4px; background: var(--ocupada); }
+.marca-estado--sin { border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--sin-dato); }
+.marca-estado--fisica { border-radius: 50%; background: var(--libre); box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--amarillo); }
+.medidor { display: grid; gap: 6px; }
+.medidor__fila { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--texto-2); }
+.medidor__fila .cifras { color: var(--texto); font-size: 14px; font-weight: 600; }
+.medidor__muestra { display: inline-block; width: 2px; height: 10px; margin-right: 6px; border-radius: 1px; background: var(--amarillo); vertical-align: -1px; }
+.medidor__barra { position: relative; height: 6px; border-radius: 3px; background: var(--sup-3); }
+.medidor__valor { position: absolute; inset: 0; border-radius: 3px; background: var(--texto-2);
+  clip-path: inset(0 calc(100% - var(--v, 0%)) 0 0 round 3px); transition: clip-path var(--t-medio) var(--salida); }
+.medidor__umbral { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--amarillo); }
+.medidor__escala { position: relative; height: 14px; font: 12px/1 var(--f-cifras); color: var(--texto-3); }
+.medidor__escala span { position: absolute; top: 0; }
+.medidor__escala span:last-child { right: 0; }
+
+/* ---------- Aviso flotante (sobre el mapa) ---------- */
+.aviso {
+  pointer-events: auto; display: flex; align-items: center; gap: var(--e-3); width: min(100%, 420px);
+  padding: 10px 10px 10px 14px; background: var(--sup-2); border: 1px solid var(--borde-fuerte);
+  border-radius: 16px; box-shadow: var(--sombra-2); animation: entra var(--t-medio) var(--salida);
+}
+.aviso__texto { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; }
+.aviso__texto small { display: block; color: var(--texto-2); font-size: 13px; }
+.aviso .boton { --alto: 38px; padding: 0 var(--e-4); }
+
 /* ---------- Movimiento ---------- */
 @keyframes latido {          /* el halo del punto del logo: sale y se desvanece */
   0% { transform: scale(1); opacity: .55; }

@@ -1,0 +1,821 @@
+{% extends "base.html" %}
+{# Panel de administración (solo el equipo). El plano de Russafa es la mesa de trabajo y cada pestaña
+   le cambia la lente. La lógica en vivo está en static/js/admin.js (Alpine + Leaflet). #}
+
+{% block titulo %}Panel · HUECO{% endblock %}
+
+{% block cabeza %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/css/plano.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+{% endblock %}
+
+{% block clase_body %}pagina-admin{% endblock %}
+{% block atributos_body %}x-data="admin" @keydown.escape.window="alEscape()"{% endblock %}
+
+{% set pestanas = [
+  ("resumen", "Resumen", '<path d="M4 4v16h16"/><path d="m8 14 3.5-3.5 3 3L19 8"/>'),
+  ("arduino", "Arduino", '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>'),
+  ("plazas", "Plazas", '<path d="M6 4v11.5A3.5 3.5 0 0 0 9.5 19h5a3.5 3.5 0 0 0 3.5-3.5V4"/><circle cx="12" cy="12" r="2.2"/>'),
+  ("simulador", "Simulador", '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>'),
+  ("alertas", "Alertas", '<path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
+  ("leads", "Leads", '<path d="M3 20.5h18M5.5 20.5v-9M18.5 20.5v-9M9.5 20.5v-5h5v5M3 9.5l9-5.5 9 5.5Z"/>'),
+] %}
+
+{% block cuerpo %}
+<header class="barra-admin">
+  <a class="barra-admin__marca" href="/admin" aria-label="Panel de HUECO: volver al resumen">
+    <img class="barra-admin__icono" src="/marca/icono_hueco_oscuro.svg" alt="" width="30" height="30">
+    <img class="barra-admin__logo" src="/marca/marca_hueco_oscuro.svg" alt="" width="116" height="26">
+    <span class="barra-admin__titulo">Panel</span>
+  </a>
+
+  {# Lo que hay que saber de un vistazo: la placa, el simulador y las alertas #}
+  <div class="barra-admin__estado" x-cloak x-show="cargado">
+    <button class="estado-placa estado-placa--boton" type="button" :class="claseEstadoPlaca" @click="ir('arduino')"
+            :aria-label="`Placa: ${textoEstadoPlaca}. Abrir el panel del Arduino`">
+      <i aria-hidden="true"></i><span x-text="textoEstadoPlaca"></span>
+    </button>
+    <button class="pildora pildora--boton" type="button" @click="ir('simulador')" :aria-label="`${textoSimCorto}. Abrir el simulador`">
+      <span class="pildora__punto" :class="sim?.activo ? 'pildora__punto--marcha' : ''" aria-hidden="true"></span>
+      <span x-text="textoSimCorto"></span>
+    </button>
+    {# En el móvil solo queda la de alertas, y solo si hay alguna abierta #}
+    <button class="pildora pildora--boton pildora--alertas" type="button" :class="alertas.abiertas.length ? 'pildora--hay' : ''"
+            @click="ir('alertas')" :aria-label="`${textoAlertasCorto}. Abrir las alertas`">
+      <span class="marca-estado" :class="alertas.abiertas.length ? 'marca-estado--sin' : 'marca-estado--ok'" aria-hidden="true"></span>
+      <span x-text="textoAlertasCorto"></span>
+    </button>
+  </div>
+
+  <div class="barra-admin__fin">
+    <span class="pildora" :class="conectado && 'pildora--vivo'" role="status">
+      <span class="pildora__punto" aria-hidden="true"></span>
+      <span x-text="conectado ? 'En vivo' : 'Reconectando…'">Conectando…</span>
+    </span>
+    <a class="boton boton--fantasma boton--bajo barra-admin__mapa" href="/mapa" target="_blank" rel="noopener">
+      Mapa público
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 4 18.5v-10A1.5 1.5 0 0 1 5.5 7H10"/></svg>
+      <span class="solo-lectores">(se abre en otra pestaña)</span>
+    </a>
+    <form method="post" action="/admin/salir">
+      <button class="boton boton--secundario boton--bajo" type="submit">Salir</button>
+    </form>
+  </div>
+</header>
+
+{# ---------- Pestañas: cada una cambia la lente del plano ---------- #}
+<nav class="rail" aria-label="Secciones del panel">
+  <div class="rail__lista" role="tablist" aria-orientation="vertical" @keydown="teclaPestanas($event)">
+    {% for clave, nombre, icono in pestanas %}
+    <button class="rail__pestana" type="button" role="tab" id="tab-{{ clave }}" aria-controls="panel-{{ clave }}"
+            :aria-selected="(pestana === '{{ clave }}').toString()" :tabindex="pestana === '{{ clave }}' ? 0 : -1"
+            @click="ir('{{ clave }}')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icono | safe }}</svg>
+      <span>{{ nombre }}</span>
+      {% if clave == "alertas" %}
+      <b class="rail__cuenta cifras" x-cloak x-show="alertas.abiertas.length" x-text="alertas.abiertas.length"
+         :aria-label="`${alertas.abiertas.length} abiertas`"></b>
+      {% elif clave == "leads" %}
+      <b class="rail__cuenta cifras" x-cloak x-show="cuentaLeads.nuevo" x-text="cuentaLeads.nuevo"
+         :aria-label="`${cuentaLeads.nuevo} nuevos`"></b>
+      {% endif %}
+    </button>
+    {% endfor %}
+  </div>
+</nav>
+
+<main class="dock" id="contenido">
+  <p class="dock__cargando" x-show="!cargado">Conectando con la web de HUECO…</p>
+
+  {# ================= RESUMEN ================= #}
+  <section class="pestana" id="panel-resumen" role="tabpanel" aria-labelledby="tab-resumen" tabindex="-1"
+           x-cloak x-show="cargado && pestana === 'resumen'">
+    <div class="ahora">
+      <h1 class="ahora__frase">
+        <span class="ahora__cifra" x-digitos="pctOcupacion"></span><span class="ahora__pct">%</span>
+        <span class="ahora__texto">de las plazas, ocupadas ahora</span>
+      </h1>
+      {# La fórmula de la cifra y qué cuenta: casi todas son plazas simuladas (regla de datos honestos) #}
+      <p class="ahora__sub">
+        <span class="cifras-texto" x-text="textoConDato"></span>
+        <span class="ahora__origen" x-show="activas.length">
+          <span class="etiqueta-sim" x-show="resumenSimulado">Simulado</span>
+          <span class="cifras-texto" x-text="textoComposicion"></span>
+        </span>
+      </p>
+      {# Barra fina: una sola plaza entera repartida en libres, ocupadas y sin dato #}
+      <div class="reparto" role="img" :aria-label="textoReparto">
+        <span class="reparto__parte reparto__parte--libre" :style="{ flexGrow: resumen.libres }" x-show="resumen.libres"></span>
+        <span class="reparto__parte reparto__parte--ocupada" :style="{ flexGrow: resumen.ocupadas }" x-show="resumen.ocupadas"></span>
+        <span class="reparto__parte reparto__parte--sin" :style="{ flexGrow: resumen.sin_dato }" x-show="resumen.sin_dato"></span>
+      </div>
+      <ul class="leyenda-admin">
+        <li><span class="marca-estado marca-estado--libre" aria-hidden="true"></span>Libres <b class="cifras" x-text="resumen.libres"></b></li>
+        <li><span class="marca-estado marca-estado--ocupada" aria-hidden="true"></span>Ocupadas <b class="cifras" x-text="resumen.ocupadas"></b></li>
+        <li><span class="marca-estado marca-estado--sin" aria-hidden="true"></span>Sin dato <b class="cifras" x-text="resumen.sin_dato"></b></li>
+      </ul>
+    </div>
+
+    {# Como un panel de llegadas: una fila por dato, la cifra a la derecha #}
+    <dl class="datos">
+      <div class="dato">
+        <dt>Sensores con señal <span class="etiqueta-sim" x-show="resumenSimulado">Simulado</span></dt>
+        <dd><b class="cifras" x-text="conSenal"></b> de <span class="cifras" x-text="activas.length"></span></dd>
+        <dd class="dato__nota" x-show="mudos.length || enMantenimiento" x-text="notaSensores"></dd>
+      </div>
+      <div class="dato">
+        <dt>Rotación <span class="etiqueta-sim">Simulado</span></dt>
+        <dd><b class="cifras" x-text="numero(stats?.historial?.rotacion, 1)"></b> coches por plaza y día</dd>
+      </div>
+      <div class="dato">
+        <dt>Tiempo medio ocupada <span class="etiqueta-sim">Simulado</span></dt>
+        <dd><b class="cifras" x-text="numero(stats?.historial?.duracion_media_min)"></b> min</dd>
+        <dd class="dato__nota" x-show="stats?.historial?.duracion_mediana_min != null"
+            x-text="`Mediana: ${numero(stats?.historial?.duracion_mediana_min)} min · ${numero(stats?.historial?.ocupaciones)} ocupaciones completas`"></dd>
+      </div>
+      <div class="dato">
+        <dt>Ocupación media <span class="etiqueta-sim">Simulado</span></dt>
+        <dd><b class="cifras" x-text="porcentaje(stats?.historial?.ocupacion_media)"></b> %</dd>
+        <dd class="dato__nota" x-text="textoVentana"></dd>
+      </div>
+      <div class="dato dato--fisico">
+        <dt><span class="cifras">{{ sensor_fisico }}</span> · datos reales</dt>
+        <dd><b class="cifras" x-text="numero(stats?.fisico?.cambios_24h)"></b> cambios en 24 h</dd>
+        <dd class="dato__nota" x-text="notaFisico"></dd>
+      </div>
+    </dl>
+    <p class="nota-honesta">
+      Rotación, tiempo medio, ocupación media y mapa de calor salen del historial sintético de las plazas
+      simuladas: sirven para enseñar el panel, no son datos de la calle. Los de {{ sensor_fisico }} solo cuentan
+      con la placa de verdad conectada.
+    </p>
+
+    <section class="calor" aria-labelledby="calor-titulo">
+      <div class="seccion__cabeza">
+        <h2 id="calor-titulo">Ocupación por hora</h2>
+        <span class="etiqueta-sim">Simulado</span>
+      </div>
+      <p class="seccion__sub">Porcentaje del tiempo que las plazas pasan ocupadas, por día y hora.</p>
+      <div class="calor__marco" x-ref="marcoCalor" @pointerleave="ocultarTip()">
+        <p class="vacio" x-show="!calor.length" x-text="cargandoStats ? 'Calculando…' : 'Todavía no hay historial.'"></p>
+        <table class="calor__tabla" x-show="calor.length" tabindex="0" x-ref="tablaCalor"
+               aria-describedby="calor-ayuda" @pointerover="tipCalor($event)" @focus="enfocarCalor()"
+               @blur="ocultarTip()" @keydown="teclaCalor($event)">
+          <caption class="solo-lectores">Porcentaje de ocupación por día (filas) y hora (columnas). Datos simulados.</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="solo-lectores">Día</span></th>
+              <template x-for="h in 24" :key="h">
+                <th scope="col" class="calor__hora"><span x-show="(h - 1) % 3 === 0" x-text="h - 1"></span><span class="solo-lectores" x-show="(h - 1) % 3 !== 0" x-text="`${h - 1} h`"></span></th>
+              </template>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(fila, f) in calor" :key="fila.dia">
+              <tr :class="fila.media ? 'calor__fila--media' : ''">
+                <th scope="row" x-text="fila.etiqueta"></th>
+                <template x-for="(v, h) in fila.valores" :key="h">
+                  <td :class="claseCalor(v)" :data-f="f" :data-h="h"><span class="solo-lectores" x-text="textoCelda(v)"></span></td>
+                </template>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+        <div class="tip" x-cloak x-show="tip" :style="tip ? { left: tip.x + 'px', top: tip.y + 'px' } : {}" aria-hidden="true">
+          <b x-text="tip?.valor"></b><span x-text="tip?.cuando"></span>
+        </div>
+      </div>
+      <p class="solo-lectores" id="calor-ayuda">Con las flechas del teclado se recorren las celdas.</p>
+      <div class="escala" aria-hidden="true">
+        <span class="escala__caja escala__caja--1"></span><span class="escala__caja escala__caja--2"></span>
+        <span class="escala__caja escala__caja--3"></span><span class="escala__caja escala__caja--4"></span>
+        <span class="escala__caja escala__caja--5"></span>
+        <span class="escala__marcas cifras"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100 %</span></span>
+        <span class="escala__nada"><i></i>sin datos</span>
+      </div>
+    </section>
+
+    <section class="exportar" aria-labelledby="exportar-titulo">
+      <h2 id="exportar-titulo">Exportar el histórico</h2>
+      <p class="seccion__sub">Todos los cambios libre ↔ ocupada, en CSV (separado por «;», se abre en Excel).</p>
+      <form class="exportar__form" method="get" action="/admin/exportar/eventos.csv">
+        <label class="campo campo--compacto">
+          <span class="campo__rotulo">Periodo</span>
+          <select class="campo__control" name="dias">
+            <option value="1">Últimas 24 h</option>
+            <option value="7" selected>Últimos 7 días</option>
+            <option value="14">Últimos 14 días</option>
+            <option value="0">Todo</option>
+          </select>
+        </label>
+        <label class="campo campo--compacto">
+          <span class="campo__rotulo">Datos</span>
+          <select class="campo__control" name="origen">
+            <option value="todos">Todos</option>
+            <option value="arduino">Solo los reales ({{ sensor_fisico }})</option>
+            <option value="simulados">Solo los simulados</option>
+          </select>
+        </label>
+        <button class="boton boton--secundario" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+          Descargar CSV
+        </button>
+      </form>
+    </section>
+  </section>
+
+  {# ================= ARDUINO ================= #}
+  <section class="pestana" id="panel-arduino" role="tabpanel" aria-labelledby="tab-arduino" tabindex="-1"
+           x-cloak x-show="cargado && pestana === 'arduino'">
+    <div class="pestana__cabeza">
+      <h1>Arduino <span class="cifras pestana__id">{{ sensor_fisico }}</span></h1>
+      <button class="boton boton--secundario boton--bajo" type="button" @click="buscarPlaca()" :aria-busy="buscandoPlaca.toString()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>
+        Buscar placa
+      </button>
+    </div>
+
+    <dl class="ficha">
+      <div><dt>Estado</dt><dd><span class="estado-placa" :class="claseEstadoPlaca"><i aria-hidden="true"></i><span x-text="textoEstadoPlaca"></span></span></dd></div>
+      <div><dt>Puerto</dt><dd class="cifras-texto" x-text="textoPuerto"></dd></div>
+      <div><dt>Handshake</dt><dd x-html="htmlHandshake"></dd></div>
+      <div><dt>Modo</dt><dd x-text="textoModo"></dd></div>
+    </dl>
+    <p class="aviso-placa" x-show="conexion?.aviso" x-text="conexion?.aviso"></p>
+    <details class="puertos" x-show="conexion?.puertos?.length">
+      <summary>Puertos USB vistos (<span class="cifras" x-text="conexion?.puertos?.length"></span>)</summary>
+      <ul>
+        <template x-for="pu in conexion?.puertos || []" :key="pu.dispositivo">
+          <li>
+            <code class="cifras" x-text="pu.dispositivo"></code>
+            <span x-text="pu.descripcion + (pu.chip ? ` · ${pu.chip}` : '')"></span>
+            <em x-text="textoEstadoPuerto(pu)"></em>
+          </li>
+        </template>
+      </ul>
+    </details>
+
+    {# La cifra grande: lo que mide el sensor ahora (la ocupación la decide el Arduino, no esta cifra) #}
+    <div class="medida" :class="ultima?.ocupada ? 'medida--ocupada' : ''">
+      <p class="medida__cifra">
+        <span class="medida__valor" x-digitos="cifraDistancia"></span><span class="medida__unidad">cm</span>
+      </p>
+      <p class="medida__estado">
+        <span class="marca-estado" :class="`marca-estado--${estadoLectura}`" aria-hidden="true"></span>
+        <strong x-text="textoLectura"></strong>
+        <span x-text="notaLectura"></span>
+      </p>
+      <div class="medidor" role="img" :aria-label="`Distancia ${textoDistancia}; umbral del sketch: {{ umbral_cm }} cm`">
+        <div class="medidor__barra">
+          <span class="medidor__valor" :style="`--v:${anchoDistancia}%`"></span>
+          <span class="medidor__umbral" style="left: {{ (umbral_cm / escala_cm * 100) | round(2) }}%"></span>
+        </div>
+        <div class="medidor__escala cifras" aria-hidden="true">
+          <span>0</span><span style="left: {{ (umbral_cm / escala_cm * 100) | round(2) }}%; transform: translateX(-50%)">{{ umbral_cm }}</span><span>{{ escala_cm }} cm</span>
+        </div>
+      </div>
+    </div>
+
+    <figure class="grafica">
+      <figcaption class="seccion__cabeza">
+        <h2>Últimos 60 s</h2>
+        <ul class="grafica__leyenda" aria-hidden="true">
+          <li><i class="clave-linea"></i>Distancia</li>
+          <li><i class="clave-banda"></i>Ocupada</li>
+          <li><i class="clave-umbral"></i>Umbral {{ umbral_cm }} cm</li>
+        </ul>
+      </figcaption>
+      <div class="grafica__marco" @pointermove="senalarGrafica($event)" @pointerleave="soltarGrafica()">
+        <svg class="grafica__svg" x-ref="grafica" tabindex="0" role="img"
+             aria-label="Distancia medida por el sensor en el último minuto. Con las flechas se recorren las lecturas."
+             @keydown="teclaGrafica($event)" @blur="soltarGrafica()"></svg>
+        <div class="tip tip--grafica" x-cloak x-show="tipGrafica" :style="tipGrafica ? { left: tipGrafica.x + 'px', top: tipGrafica.y + 'px' } : {}" aria-hidden="true">
+          <b x-text="tipGrafica?.valor"></b><span x-text="tipGrafica?.cuando"></span>
+        </div>
+        <p class="grafica__vacia" x-show="!hayLecturas">Esperando lecturas de la placa…</p>
+      </div>
+      <details class="tabla-vista" @toggle="tablaAbierta = $event.target.open; refrescarTabla()">
+        <summary>Ver las lecturas como tabla</summary>
+        <table>
+          <thead><tr><th scope="col">Hora</th><th scope="col">Distancia</th><th scope="col">Ocupada</th></tr></thead>
+          <tbody>
+            <template x-for="fila in tabla" :key="fila.n">
+              <tr><td class="cifras" x-text="fila.hora"></td><td class="cifras" x-text="fila.cm"></td><td x-text="fila.ocupada"></td></tr>
+            </template>
+          </tbody>
+        </table>
+      </details>
+    </figure>
+
+    <section class="consola" aria-labelledby="consola-titulo">
+      <h2 id="consola-titulo">Probar la placa</h2>
+      <p class="seccion__sub">Cada tecla manda un carácter, sin salto de línea, entre dos vueltas del sondeo.</p>
+      <div class="teclas">
+        <button class="tecla" type="button" @click="enviar('0')" :disabled="enviando"><b class="cifras">0</b><span>Saludo</span></button>
+        <button class="tecla" type="button" @click="enviar('1')" :disabled="enviando"><b class="cifras">1</b><span>Distancia</span></button>
+        <button class="tecla" type="button" @click="enviar('2')" :disabled="enviando"><b class="cifras">2</b><span>¿Ocupada?</span></button>
+      </div>
+      <form class="tecla-libre" @submit.prevent="enviar(libre)">
+        <label class="campo__rotulo" for="caracter">Otro carácter (para ver el <code class="cifras">ERR Unknown</code>)</label>
+        <div class="tecla-libre__fila">
+          <input class="campo__control campo__control--caracter cifras" id="caracter" x-model="libre" maxlength="1"
+                 autocomplete="off" spellcheck="false" placeholder="x">
+          <button class="boton boton--secundario" type="submit" :disabled="enviando || !libre">Enviar</button>
+        </div>
+      </form>
+      <div class="respuesta" x-show="respuesta || enviando" aria-live="polite">
+        <template x-if="enviando"><p class="respuesta__espera">Esperando a la placa…</p></template>
+        <template x-if="!enviando && respuesta">
+          <div>
+            <p class="respuesta__linea"><i class="dir dir--tx" aria-hidden="true"></i><span class="solo-lectores">Enviado:</span><code class="cifras" x-text="respuesta.comando"></code></p>
+            <p class="respuesta__linea" x-show="respuesta.linea"><i class="dir dir--rx" aria-hidden="true"></i><span class="solo-lectores">Recibido:</span><code class="cifras" x-text="respuesta.linea"></code><span class="respuesta__ms cifras" x-show="respuesta.ms != null" x-text="`${respuesta.ms} ms`"></span></p>
+            <p class="respuesta__traduccion" x-text="respuesta.error || traducir(respuesta)"></p>
+          </div>
+        </template>
+      </div>
+
+      <div class="log">
+        <div class="log__cabeza">
+          <h3>Log serie</h3>
+          <label class="interruptor interruptor--bajo">
+            <input type="checkbox" x-model="verSondeo">
+            <span class="interruptor__pista" aria-hidden="true"></span>
+            Sondeo automático
+          </label>
+          <button class="boton boton--fantasma boton--bajo" type="button" @click="alternarPausa()" :aria-pressed="pausado.toString()"
+                  x-text="pausado ? (pendientesLog ? `Seguir (${pendientesLog} nuevas)` : 'Seguir') : 'Pausar'"></button>
+        </div>
+        <ol class="log__lineas" x-ref="log" :class="verSondeo ? '' : 'log__lineas--sin-sondeo'" aria-label="Log serie: lo enviado y lo recibido" tabindex="0"></ol>
+      </div>
+    </section>
+
+    <section class="montaje" aria-labelledby="montaje-titulo">
+      <h2 id="montaje-titulo">Montaje</h2>
+      <dl class="montaje__datos cifras-texto">
+        <div><dt>Velocidad</dt><dd><span class="cifras">{{ montaje.baudios }}</span> baudios</dd></div>
+        <div><dt>Sondeo</dt><dd>cada <span class="cifras">{{ montaje.polling_ms }}</span> ms</dd></div>
+        <div><dt>Umbral</dt><dd><span class="cifras">{{ montaje.umbral_cm }}</span> cm (lo aplica el sketch)</dd></div>
+        <div><dt>TRIG · ECHO</dt><dd>pines <span class="cifras">{{ montaje.pines.trig }}</span> y <span class="cifras">{{ montaje.pines.echo }}</span></dd></div>
+        <div><dt>LED verde · rojo</dt><dd>pines <span class="cifras">{{ montaje.pines.led_verde }}</span> y <span class="cifras">{{ montaje.pines.led_rojo }}</span></dd></div>
+      </dl>
+    </section>
+  </section>
+
+  {# ================= PLAZAS ================= #}
+  <section class="pestana" id="panel-plazas" role="tabpanel" aria-labelledby="tab-plazas" tabindex="-1"
+           x-cloak x-show="cargado && pestana === 'plazas'">
+    <div class="pestana__cabeza">
+      <h1>Plazas <span class="cifras pestana__id" x-text="Object.keys(plazas).length"></span></h1>
+      <button class="boton boton--claro boton--bajo" type="button" @click="empezarAlta()" x-show="!colocando && !borrador">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Añadir sensor
+      </button>
+    </div>
+
+    <div class="colocar" x-show="colocando && !borrador" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>
+      <p>Haz clic en una calle del plano para colocar el sensor.</p>
+      <button class="boton boton--fantasma boton--bajo" type="button" @click="cancelarAlta()">Cancelar</button>
+    </div>
+
+    {# x-if (no x-show): sin borrador no hay nada que enlazar #}
+    <template x-if="borrador">
+    <form class="formulario" @submit.prevent="guardarAlta()" aria-labelledby="alta-titulo">
+      <h2 id="alta-titulo">Sensor nuevo</h2>
+      <div class="formulario__fila formulario__fila--id">
+        <label class="campo">
+          <span class="campo__rotulo">ID</span>
+          <input class="campo__control cifras" x-model="borrador.id" required maxlength="20" pattern="[A-Za-z]{2,6}-[0-9]{1,5}"
+                 title="Como HUE-049: letras, guion y número" autocomplete="off" spellcheck="false">
+        </label>
+        <fieldset class="campo">
+          <legend class="campo__rotulo">Estado</legend>
+          <div class="segmentos">
+            <label><input type="radio" value="activo" x-model="borrador.estado"><span>Activo</span></label>
+            <label><input type="radio" value="mantenimiento" x-model="borrador.estado"><span>Mantenimiento</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <label class="campo">
+        <span class="campo__rotulo">Calle</span>
+        <input class="campo__control" x-model="borrador.calle" required minlength="2" maxlength="80" list="lista-calles" autocomplete="off">
+      </label>
+      <p class="formulario__nota">
+        <span class="cifras" x-text="coordenadas(borrador)"></span> · arrastra el punto del plano para afinar.
+        Se crea como plaza simulada: la única física es {{ sensor_fisico }}.
+      </p>
+      <p class="aviso-form" role="alert" x-show="errorAlta"><span x-text="errorAlta"></span></p>
+      <div class="formulario__botones">
+        <button class="boton boton--claro" type="submit" :disabled="guardando">Dar de alta</button>
+        <button class="boton boton--fantasma" type="button" @click="cancelarAlta()">Cancelar</button>
+      </div>
+    </form>
+    </template>
+
+    <label class="buscar">
+      <span class="solo-lectores">Buscar por ID o calle</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input class="campo__control" type="search" x-model="filtro" placeholder="Buscar por ID o calle" autocomplete="off">
+    </label>
+
+    <ul class="sensores" aria-label="Sensores">
+      <template x-for="p in sensoresFiltrados" :key="p.id">
+        <li>
+          <button class="sensor" type="button" :class="seleccion === p.id ? 'sensor--elegido' : ''" @click="seleccionar(p.id, true)"
+                  :aria-pressed="(seleccion === p.id).toString()">
+            <span class="bahia" :class="claseBahia(p)" aria-hidden="true"></span>
+            <span class="sensor__id cifras" x-text="p.id"></span>
+            <span class="sensor__calle" x-text="p.calle"></span>
+            <span class="sensor__dato" x-text="datoSensor(p)"></span>
+          </button>
+        </li>
+      </template>
+      <li class="vacio" x-show="!sensoresFiltrados.length">Ningún sensor coincide con «<span x-text="filtro"></span>».</li>
+    </ul>
+
+    <details class="bajas" x-show="bajas.length">
+      <summary>Dados de baja (<span class="cifras" x-text="bajas.length"></span>)</summary>
+      <ul>
+        <template x-for="b in bajas" :key="b.id">
+          <li>
+            <span class="cifras" x-text="b.id"></span>
+            <span x-text="b.calle"></span>
+            <button class="boton boton--fantasma boton--bajo" type="button" @click="reactivar(b.id)">Reactivar</button>
+          </li>
+        </template>
+      </ul>
+    </details>
+  </section>
+
+  {# ================= SIMULADOR ================= #}
+  <section class="pestana" id="panel-simulador" role="tabpanel" aria-labelledby="tab-simulador" tabindex="-1"
+           x-cloak x-show="cargado && pestana === 'simulador'">
+    <div class="pestana__cabeza">
+      <h1>Simulador</h1>
+      <label class="interruptor">
+        <input type="checkbox" :checked="sim?.activo" @change="simular({ activo: $event.target.checked })">
+        <span class="interruptor__pista" aria-hidden="true"></span>
+        <span x-text="sim?.activo ? 'En marcha' : 'En pausa'"></span>
+      </label>
+    </div>
+    <p class="seccion__sub">Mueve las plazas simuladas para la demo. {{ sensor_fisico }} no se toca: la decide el Arduino.</p>
+
+    <section class="bloque" aria-labelledby="velocidad-titulo">
+      <h2 id="velocidad-titulo">Velocidad</h2>
+      <div class="segmentos segmentos--ancho" role="group" aria-label="Velocidad del simulador">
+        <template x-for="v in velocidades" :key="v">
+          <button type="button" class="segmento" :aria-pressed="(sim?.velocidad === v).toString()" @click="simular({ velocidad: v })">
+            <span class="cifras" x-text="`×${v}`"></span>
+          </button>
+        </template>
+      </div>
+      <form class="velocidad-libre" @submit.prevent="simular({ velocidad: Number(velocidadLibre) })">
+        <label class="campo__rotulo" for="velocidad-libre">Otra (de {{ config_js.velocidad.min | int }} a {{ config_js.velocidad.max | int }})</label>
+        <input class="campo__control cifras" id="velocidad-libre" type="number" min="{{ config_js.velocidad.min }}" max="{{ config_js.velocidad.max }}"
+               step="1" x-model="velocidadLibre" inputmode="numeric">
+        <button class="boton boton--secundario boton--bajo" type="submit" :disabled="!velocidadLibre">Aplicar</button>
+      </form>
+      <p class="bloque__nota" x-text="textoVelocidad"></p>
+    </section>
+
+    <section class="bloque" aria-labelledby="punta-titulo">
+      <div class="seccion__cabeza">
+        <h2 id="punta-titulo">Hora punta</h2>
+        <label class="interruptor">
+          <input type="checkbox" :checked="sim?.hora_punta" @change="simular({ hora_punta: $event.target.checked })">
+          <span class="interruptor__pista" aria-hidden="true"></span>
+          <span x-text="sim?.hora_punta ? 'Forzada' : 'Según la hora'"></span>
+        </label>
+      </div>
+      <p class="bloque__nota">Demanda simulada ahora: <b class="cifras" x-text="`${porcentaje(sim?.demanda)} %`"></b> de las plazas ocupadas, de media.</p>
+    </section>
+
+    <section class="bloque" aria-labelledby="mano-titulo">
+      <h2 id="mano-titulo">A mano</h2>
+      <div class="formulario__botones">
+        <button class="boton boton--secundario" type="button" @click="alAzar(true)">
+          <span class="marca-estado marca-estado--ocupada" aria-hidden="true"></span>Ocupar una al azar
+        </button>
+        <button class="boton boton--secundario" type="button" @click="alAzar(false)">
+          <span class="marca-estado marca-estado--libre" aria-hidden="true"></span>Liberar una al azar
+        </button>
+      </div>
+      <p class="bloque__nota">O elige una plaza en el plano: su ficha tiene «Ocupar», «Liberar» y «Simular fallo».</p>
+      <div class="fallos" x-show="sim?.sin_senal?.length">
+        <h3>Con un fallo simulado</h3>
+        <ul>
+          <template x-for="id in sim?.sin_senal || []" :key="id">
+            <li>
+              <span class="marca-estado marca-estado--sin" aria-hidden="true"></span>
+              <button class="enlace cifras" type="button" @click="seleccionar(id, true)" x-text="id"></button>
+              <span x-text="plazas[id]?.calle || ''"></span>
+              <button class="boton boton--fantasma boton--bajo" type="button" @click="fallo(id, false)">Reparar</button>
+            </li>
+          </template>
+        </ul>
+      </div>
+    </section>
+
+    <section class="bloque bloque--reset" aria-labelledby="reset-titulo">
+      <h2 id="reset-titulo">Reset de la demo</h2>
+      <p class="bloque__nota">Vuelve a generar el historial simulado y deja las plazas simuladas como recién arrancadas.
+        Se quedan los leads, los sensores que hayas añadido y los datos reales del Arduino.</p>
+      <div class="formulario__botones">
+        <button class="boton boton--secundario" type="button" x-show="!confirmarReset" @click="pedirReset()">Resetear la demo</button>
+        <template x-if="confirmarReset">
+          <div class="confirmar" role="group" aria-label="Confirmar el reset">
+            <button class="boton boton--secundario" type="button" @click="resetear()" :aria-busy="reseteando.toString()" :disabled="reseteando">
+              <span x-text="reseteando ? 'Reseteando…' : 'Sí, resetear'"></span>
+            </button>
+            <button class="boton boton--fantasma" type="button" @click="confirmarReset = false" :disabled="reseteando">Cancelar</button>
+          </div>
+        </template>
+      </div>
+    </section>
+  </section>
+
+  {# ================= ALERTAS ================= #}
+  <section class="pestana" id="panel-alertas" role="tabpanel" aria-labelledby="tab-alertas" tabindex="-1"
+           x-cloak x-show="cargado && pestana === 'alertas'">
+    <div class="pestana__cabeza">
+      <h1>Alertas</h1>
+    </div>
+    <form class="umbral-alertas" @submit.prevent="guardarMinutos()">
+      <label for="minutos-alerta">Avisar si un sensor pasa más de</label>
+      <input class="campo__control cifras" id="minutos-alerta" type="number" min="1" max="120" step="1" required
+             x-model="minutosAlerta" inputmode="numeric">
+      <span>minutos sin dar señal.</span>
+      <button class="boton boton--secundario boton--bajo" type="submit" x-show="Number(minutosAlerta) !== alertas.minutos">Guardar</button>
+    </form>
+
+    <section class="bloque" aria-labelledby="abiertas-titulo">
+      <h2 id="abiertas-titulo">Abiertas <span class="cifras" x-text="alertas.abiertas.length"></span></h2>
+      <ul class="alertas">
+        <template x-for="a in alertas.abiertas" :key="a.id">
+          <li class="alerta">
+            <span class="marca-estado marca-estado--sin" aria-hidden="true"></span>
+            <div class="alerta__texto">
+              <p x-text="a.mensaje"></p>
+              <p class="alerta__cuando" x-text="`Desde ${hora(a.creada_en)} · ${hace(a.creada_en)}`"></p>
+            </div>
+            <button class="boton boton--secundario boton--bajo" type="button" @click="seleccionar(a.sensor_id, true)">Ver en el plano</button>
+          </li>
+        </template>
+      </ul>
+      <div class="vacio vacio--guia" x-show="!alertas.abiertas.length">
+        <p><b>Todos los sensores activos dan señal.</b></p>
+        <p>Para probarlo: elige una plaza simulada en el plano y pulsa «Simular fallo». En <span class="cifras" x-text="alertas.minutos"></span> min
+          salta aquí la alerta y la plaza pasa a «sin dato» en el mapa público.</p>
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="resueltas-titulo" x-show="alertas.recientes.length">
+      <h2 id="resueltas-titulo">Resueltas</h2>
+      <ul class="alertas alertas--resueltas">
+        <template x-for="a in alertas.recientes" :key="a.id">
+          <li class="alerta">
+            <span class="marca-estado marca-estado--ok" aria-hidden="true"></span>
+            <div class="alerta__texto">
+              <p><span class="cifras" x-text="a.sensor_id"></span> volvió a dar señal</p>
+              <p class="alerta__cuando" x-text="`${hora(a.resuelta_en)} · estuvo ${duracion(a.creada_en, a.resuelta_en)} con la alerta abierta`"></p>
+            </div>
+          </li>
+        </template>
+      </ul>
+    </section>
+  </section>
+
+  {# ================= LEADS ================= #}
+  <section class="pestana" id="panel-leads" role="tabpanel" aria-labelledby="tab-leads" tabindex="-1"
+           x-cloak x-show="cargado && pestana === 'leads'">
+    <div class="pestana__cabeza">
+      <h1>Ayuntamientos</h1>
+      <a class="boton boton--fantasma boton--bajo" href="/admin/exportar/leads.csv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+        CSV
+      </a>
+    </div>
+    <p class="seccion__sub">Los que han pedido un piloto. Llegan solos desde el formulario de la landing.</p>
+
+    <div class="segmentos segmentos--ancho filtro-leads" role="group" aria-label="Filtrar por estado">
+      <template x-for="op in opcionesLead" :key="op.valor">
+        <button type="button" class="segmento" :aria-pressed="(filtroLead === op.valor).toString()" @click="filtroLead = op.valor">
+          <span x-text="op.nombre"></span> <span class="cifras segmento__cuenta" x-text="op.cuenta"></span>
+        </button>
+      </template>
+    </div>
+
+    <button class="boton boton--secundario boton--ancho" type="button" x-show="!nuevoLead" @click="abrirNuevoLead()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Añadir a mano
+    </button>
+    <form class="formulario" x-show="nuevoLead" @submit.prevent="guardarLead()" aria-labelledby="lead-titulo">
+      <h2 id="lead-titulo">Ayuntamiento nuevo</h2>
+      <template x-if="nuevoLead">
+        <div class="formulario__campos">
+          <label class="campo"><span class="campo__rotulo">Ayuntamiento</span>
+            <input class="campo__control" x-model="nuevoLead.ayuntamiento" required minlength="2" maxlength="120" autocomplete="organization"></label>
+          <div class="formulario__fila">
+            <label class="campo"><span class="campo__rotulo">Persona de contacto</span>
+              <input class="campo__control" x-model="nuevoLead.nombre" required minlength="2" maxlength="120" autocomplete="name"></label>
+            <label class="campo"><span class="campo__rotulo">Cargo <small>(opcional)</small></span>
+              <input class="campo__control" x-model="nuevoLead.cargo" maxlength="120" autocomplete="organization-title"></label>
+          </div>
+          <div class="formulario__fila">
+            <label class="campo"><span class="campo__rotulo">Correo</span>
+              <input class="campo__control" type="email" x-model="nuevoLead.email" required maxlength="200" autocomplete="email"></label>
+            <label class="campo"><span class="campo__rotulo">Teléfono <small>(opcional)</small></span>
+              <input class="campo__control" type="tel" x-model="nuevoLead.telefono" maxlength="40" autocomplete="tel"></label>
+          </div>
+          <label class="campo"><span class="campo__rotulo">Plazas estimadas <small>(opcional)</small></span>
+            <input class="campo__control cifras" type="number" min="1" max="1000000" step="1" x-model="nuevoLead.plazas_estimadas" inputmode="numeric"></label>
+          <label class="campo"><span class="campo__rotulo">Notas <small>(opcional)</small></span>
+            <textarea class="campo__control" rows="3" maxlength="4000" x-model="nuevoLead.notas"></textarea></label>
+        </div>
+      </template>
+      <p class="aviso-form" role="alert" x-show="errorLead"><span x-text="errorLead"></span></p>
+      <div class="formulario__botones">
+        <button class="boton boton--claro" type="submit" :disabled="guardando">Guardar</button>
+        <button class="boton boton--fantasma" type="button" @click="nuevoLead = null; errorLead = ''">Cancelar</button>
+      </div>
+    </form>
+
+    <ul class="leads">
+      <template x-for="lead in leadsFiltrados" :key="lead.id">
+        <li class="lead">
+          <div class="lead__cabeza">
+            <h2 x-text="lead.ayuntamiento"></h2>
+            <span class="lead__fecha" x-text="fecha(lead.creado_en)"></span>
+          </div>
+          <p class="lead__contacto">
+            <span x-text="lead.nombre + (lead.cargo ? ` · ${lead.cargo}` : '')"></span>
+            <a :href="`mailto:${lead.email}`" x-text="lead.email"></a>
+            <a x-show="lead.telefono" :href="`tel:${lead.telefono}`" x-text="lead.telefono"></a>
+            <span x-show="lead.plazas_estimadas" x-text="`${numero(lead.plazas_estimadas)} plazas estimadas`"></span>
+          </p>
+          <blockquote class="lead__mensaje" x-show="lead.mensaje" x-text="lead.mensaje"></blockquote>
+          <fieldset class="lead__estado">
+            <legend class="solo-lectores" x-text="`Estado de ${lead.ayuntamiento}`"></legend>
+            <div class="segmentos segmentos--ancho">
+              <template x-for="e in estadosLead" :key="e">
+                <label>
+                  <input type="radio" :name="`estado-${lead.id}`" :value="e" :checked="lead.estado === e" @change="cambiarEstadoLead(lead, e)">
+                  <span x-text="nombreEstado(e)"></span>
+                </label>
+              </template>
+            </div>
+          </fieldset>
+          <label class="campo">
+            <span class="campo__rotulo">Notas <small class="lead__guardado" aria-live="polite" x-text="estadoNotas[lead.id] || ''"></small></span>
+            <textarea class="campo__control" rows="2" maxlength="4000" x-model="lead.notas" @input="programarNotas(lead)"
+                      placeholder="Llamada, reunión, siguiente paso…"></textarea>
+          </label>
+          <div class="lead__pie">
+            <button class="boton boton--fantasma boton--bajo" type="button" x-show="confirmarBorrado !== lead.id" @click="confirmarBorrado = lead.id">Borrar</button>
+            <template x-if="confirmarBorrado === lead.id">
+              <div class="confirmar" role="group" :aria-label="`Confirmar el borrado de ${lead.ayuntamiento}`">
+                <span>¿Borrar este lead? No se puede deshacer.</span>
+                <button class="boton boton--secundario boton--bajo" type="button" @click="borrarLead(lead)">Sí, borrar</button>
+                <button class="boton boton--fantasma boton--bajo" type="button" @click="confirmarBorrado = null">Cancelar</button>
+              </div>
+            </template>
+          </div>
+        </li>
+      </template>
+    </ul>
+    <div class="vacio vacio--guia" x-show="leadsCargados && !leads.length">
+      <p><b>Todavía no ha pedido piloto ningún ayuntamiento.</b></p>
+      <p>Llegarán solos desde el formulario de la landing. Si alguno os escribe por otra vía (correo, la presentación),
+        apúntalo con «Añadir a mano» y lleva aquí su estado y tus notas.</p>
+    </div>
+    <p class="vacio" x-show="leads.length && !leadsFiltrados.length">Ninguno en este estado.</p>
+  </section>
+</main>
+
+{# ---------- El plano: la mesa de trabajo ---------- #}
+<section class="plano-admin" :class="clasePlano" aria-label="Plano de Russafa con los sensores">
+  <div class="plano-admin__lienzo" x-ref="lienzo"></div>
+
+  <p class="lente" x-cloak x-show="textoLente" x-text="textoLente" aria-live="polite"></p>
+
+  {# Ficha del sensor elegido #}
+  <aside class="inspector" x-cloak x-show="sel" aria-labelledby="inspector-titulo">
+    <template x-if="sel">
+      <div class="inspector__cuerpo">
+        <div class="inspector__cabeza">
+          <span class="bahia" :class="claseBahia(sel)" aria-hidden="true"></span>
+          <div>
+            <h2 id="inspector-titulo" class="cifras" :class="sel.tipo === 'fisico' ? 'inspector__id--fisico' : ''" x-text="sel.id"></h2>
+            <p x-text="sel.calle"></p>
+          </div>
+          <button class="boton-icono" type="button" @click="deseleccionar()" aria-label="Cerrar la ficha">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+
+        <template x-if="!editando">
+          <div class="inspector__datos">
+            <p class="inspector__estado">
+              <span class="marca-estado" :class="`marca-estado--${estadoVisual(sel)}`" aria-hidden="true"></span>
+              <strong x-text="textoEstado(sel)"></strong>
+              <span class="etiqueta-sim" x-text="sel.tipo === 'fisico' ? textoTipoFisico : 'Simulada'"></span>
+            </p>
+            <dl class="ficha ficha--compacta">
+              <div><dt>Último ping</dt><dd x-text="sel.ultimo_ping ? hace(sel.ultimo_ping) : 'todavía ninguno'"></dd></div>
+              <div><dt>Último cambio</dt><dd x-text="sel.ultimo_cambio ? hace(sel.ultimo_cambio) : '—'"></dd></div>
+              <div><dt>Energía</dt><dd x-text="textoEnergia(sel)"></dd></div>
+              <div x-show="sel.distancia_cm != null"><dt>Distancia</dt><dd class="cifras-texto" x-text="sel.distancia_cm === 0 ? 'sin eco' : `${sel.distancia_cm} cm`"></dd></div>
+              <div><dt>Coordenadas</dt><dd class="cifras" x-text="coordenadas(sel)"></dd></div>
+            </dl>
+            <p class="inspector__nota" x-show="sel.estado === 'mantenimiento'">En mantenimiento: no cuenta como libre ni ocupada.</p>
+            <p class="inspector__nota" x-show="idsMudos.has(sel.id)">Lleva más de <span class="cifras" x-text="alertas.minutos"></span> min sin dar señal.</p>
+
+            <div class="inspector__acciones" x-show="sel.tipo === 'fisico'">
+              <button class="boton boton--secundario boton--bajo" type="button" @click="ir('arduino')">Panel del Arduino</button>
+              <button class="boton boton--fantasma boton--bajo" type="button" @click="editar()">Editar</button>
+            </div>
+            <div class="inspector__acciones" x-show="sel.tipo !== 'fisico'">
+              <template x-if="sel.estado === 'activo' && !(sim?.sin_senal || []).includes(sel.id)">
+                <button class="boton boton--secundario boton--bajo" type="button" @click="forzar(sel.id, !sel.ocupada)">
+                  <span class="marca-estado" :class="sel.ocupada ? 'marca-estado--libre' : 'marca-estado--ocupada'" aria-hidden="true"></span>
+                  <span x-text="sel.ocupada ? 'Liberar' : 'Ocupar'"></span>
+                </button>
+              </template>
+              <button class="boton boton--secundario boton--bajo" type="button" x-show="sel.estado === 'activo'"
+                      @click="fallo(sel.id, !(sim?.sin_senal || []).includes(sel.id))"
+                      x-text="(sim?.sin_senal || []).includes(sel.id) ? 'Reparar' : 'Simular fallo'"></button>
+              <button class="boton boton--fantasma boton--bajo" type="button" @click="editar()">Editar</button>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="editando">
+          <form class="formulario formulario--inspector" @submit.prevent="guardarEdicion()">
+            <label class="campo">
+              <span class="campo__rotulo">Calle</span>
+              <input class="campo__control" x-model="editando.calle" required minlength="2" maxlength="80" list="lista-calles" autocomplete="off">
+            </label>
+            <div class="formulario__fila">
+              <label class="campo"><span class="campo__rotulo">Latitud</span>
+                <input class="campo__control cifras" type="number" step="0.00001" min="-90" max="90" required x-model.number="editando.lat" @change="moverEdicion()"></label>
+              <label class="campo"><span class="campo__rotulo">Longitud</span>
+                <input class="campo__control cifras" type="number" step="0.00001" min="-180" max="180" required x-model.number="editando.lng" @change="moverEdicion()"></label>
+            </div>
+            <fieldset class="campo" x-show="sel.tipo !== 'fisico'">
+              <legend class="campo__rotulo">Estado</legend>
+              <div class="segmentos">
+                <label><input type="radio" value="activo" x-model="editando.estado"><span>Activo</span></label>
+                <label><input type="radio" value="mantenimiento" x-model="editando.estado"><span>Mantenimiento</span></label>
+              </div>
+            </fieldset>
+            <p class="formulario__nota">También puedes arrastrar el punto en el plano. El ID no cambia: lo usan sus datos.</p>
+            <p class="aviso-form" role="alert" x-show="errorEdicion"><span x-text="errorEdicion"></span></p>
+            <div class="formulario__botones">
+              <button class="boton boton--claro boton--bajo" type="submit" :disabled="guardando">Guardar</button>
+              <button class="boton boton--fantasma boton--bajo" type="button" @click="cancelarEdicion()">Cancelar</button>
+            </div>
+            <div class="inspector__baja" x-show="sel.tipo !== 'fisico'">
+              <button class="boton boton--fantasma boton--bajo" type="button" x-show="!confirmarBaja" @click="confirmarBaja = true">Dar de baja</button>
+              <div class="confirmar" x-show="confirmarBaja" role="group" aria-label="Confirmar la baja">
+                <span>Desaparece del mapa; sus datos se guardan y se puede reactivar.</span>
+                <button class="boton boton--secundario boton--bajo" type="button" @click="darDeBaja()">Sí, dar de baja</button>
+                <button class="boton boton--fantasma boton--bajo" type="button" @click="confirmarBaja = false">Cancelar</button>
+              </div>
+            </div>
+          </form>
+        </template>
+      </div>
+    </template>
+  </aside>
+
+  {# Avisos flotantes (alertas nuevas, errores, acciones hechas) #}
+  <div class="avisos-admin" aria-live="polite">
+    <template x-for="a in avisos" :key="a.n">
+      <div class="aviso" @mouseenter="pausarAviso(a.n)" @mouseleave="programarCierre(a.n, 4000)">
+        <span class="marca-estado" :class="a.marca ? `marca-estado--${a.marca}` : 'marca-estado--ok'" aria-hidden="true"></span>
+        <p class="aviso__texto"><span x-text="a.texto"></span><small x-show="a.sub" x-text="a.sub"></small></p>
+        <button class="boton boton--secundario" type="button" x-show="a.accion" @click="a.accion?.(); quitarAviso(a.n)" x-text="a.boton"></button>
+        <button class="boton-icono boton-icono--bajo" type="button" @click="quitarAviso(a.n)" aria-label="Cerrar el aviso">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </template>
+  </div>
+</section>
+
+<datalist id="lista-calles">
+  <template x-for="c in nombresCalles" :key="c"><option :value="c"></option></template>
+</datalist>
+<noscript><p class="sin-js">El panel necesita JavaScript.</p></noscript>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="config-admin">{{ config_js | tojson }}</script>
+<script src="/static/vendor/leaflet/leaflet.js" defer></script>
+<script src="/static/js/tiempo-real.js" defer></script>
+<script src="/static/js/comun.js" defer></script>
+<script src="/static/js/admin.js" defer></script>
+<script src="/static/vendor/alpine/alpine.min.js" defer></script>
+{% endblock %}
