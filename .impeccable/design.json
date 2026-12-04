@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T16:37:45+00:00",
+  "generatedAt": "2026-12-04T17:29:29+00:00",
   "title": "Design System: HUECO",
   "extensions": {
     "colorMeta": {
@@ -299,6 +299,26 @@
       "data": {
         "displayName": "Datos",
         "purpose": "Libres por calle, distancias, identificadores y escalas."
+      },
+      "portada": {
+        "displayName": "Portada",
+        "purpose": "El titular de la landing (de 40 a 76 px según el ancho)."
+      },
+      "apartado": {
+        "displayName": "Apartado",
+        "purpose": "El título de cada apartado del expediente, con su número en Mono delante."
+      },
+      "entradilla": {
+        "displayName": "Entradilla",
+        "purpose": "La entradilla de la portada y de cada apartado de la landing."
+      },
+      "nota": {
+        "displayName": "Nota",
+        "purpose": "Pies de figura, avisos de «de ejemplo» y créditos."
+      },
+      "cifra": {
+        "displayName": "Cifra",
+        "purpose": "Plazas libres de la franja en vivo y números de los ODS."
       }
     },
     "shadows": [
@@ -346,8 +366,28 @@
         "value": "419px"
       },
       {
+        "name": "formulario-dos-columnas",
+        "value": "640px"
+      },
+      {
+        "name": "cabecera-completa",
+        "value": "720px"
+      },
+      {
+        "name": "cadena-en-fila",
+        "value": "880px"
+      },
+      {
         "name": "escritorio",
         "value": "900px"
+      },
+      {
+        "name": "portada-dos-columnas",
+        "value": "960px"
+      },
+      {
+        "name": "expediente",
+        "value": "1100px"
       },
       {
         "name": "proyector",
@@ -435,18 +475,43 @@
       "description": "Una opción entre pocas (velocidad del simulador, estado de un lead): la activa en superficie-3.",
       "html": "<div class=\"ds-segmentos\" role=\"group\" aria-label=\"Velocidad\"><button class=\"ds-segmento\" aria-pressed=\"false\">×1</button><button class=\"ds-segmento\" aria-pressed=\"true\">×15</button><button class=\"ds-segmento\" aria-pressed=\"false\">×60</button></div>",
       "css": ".ds-segmentos{display:inline-flex;gap:2px;padding:3px;border:1px solid rgb(246 247 244 / .10);border-radius:12px;background:var(--fondo-hondo,#0A1422)}.ds-segmento{display:grid;place-items:center;min-height:34px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--texto-3,#8893A8);font:600 13px/1.2 Inter, ui-sans-serif, system-ui, sans-serif;cursor:pointer;transition:background-color .16s ease,color .16s ease}.ds-segmento:hover{color:var(--blanco,#F6F7F4)}.ds-segmento[aria-pressed=\"true\"]{background:var(--sup-3,#23354F);color:var(--blanco,#F6F7F4)}.ds-segmento:focus-visible{outline:2px solid #F6F7F4;outline-offset:1px}"
+    },
+    {
+      "name": "Botón «Solicita un piloto»",
+      "kind": "button",
+      "refersTo": "boton-claro-alto",
+      "description": "La acción principal de la landing: blanco roto y 52 px, nunca verde (no lleva a una plaza libre).",
+      "html": "<a class=\"ds-boton-claro-alto\" href=\"#piloto\">Solicita un piloto <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-boton-claro-alto{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border:1px solid transparent;border-radius:14px;background:var(--blanco,#F6F7F4);color:var(--marino,#0F1B2D);font:600 15px/1.2 Inter, ui-sans-serif, system-ui, sans-serif;text-decoration:none;transition:filter .16s ease,transform .16s cubic-bezier(.16,1,.3,1)}.ds-boton-claro-alto svg{width:18px;height:18px}.ds-boton-claro-alto:hover{filter:brightness(1.06)}.ds-boton-claro-alto:active{transform:scale(.98)}.ds-boton-claro-alto:focus-visible{outline:2px solid #F6F7F4;outline-offset:3px}"
+    },
+    {
+      "name": "Marca de pendiente",
+      "kind": "badge",
+      "refersTo": "marca-pendiente",
+      "description": "Lo que falta por poner, bien visible: nunca una cifra de relleno (The Pending-Is-Visible Rule).",
+      "html": "<p class=\"ds-texto\">Precio: <mark class=\"ds-pendiente\">[PENDIENTE: precio por plaza]</mark></p>",
+      "css": ".ds-texto{margin:0;color:#F6F7F4;font:400 16px/1.6 Inter, ui-sans-serif, system-ui, sans-serif}.ds-pendiente{padding:1px 6px;border:1px dashed rgb(246 247 244 / .5);border-radius:6px;background:transparent;color:#F6F7F4;font:600 .86em/1.6 Inter, ui-sans-serif, system-ui, sans-serif}"
+    },
+    {
+      "name": "Campo con error",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Campo de formulario; el error se marca con borde blanco roto, icono y texto, nunca en rojo.",
+      "html": "<div class=\"ds-campo\"><label class=\"ds-campo__rotulo\" for=\"ds-email\">Correo electrónico *</label><input class=\"ds-campo__control\" id=\"ds-email\" type=\"email\" value=\"laura@\" aria-invalid=\"true\" aria-describedby=\"ds-email-error\"><p class=\"ds-campo__error\" id=\"ds-email-error\">Revisa el correo: falta algo.</p></div>",
+      "css": ".ds-campo{display:grid;gap:6px;max-width:320px}.ds-campo__rotulo{font:600 14px/1.3 Inter, ui-sans-serif, system-ui, sans-serif;color:#AEB7C6}.ds-campo__control{min-height:48px;padding:10px 12px;border:1px solid rgb(246 247 244 / .18);border-radius:12px;background:#0A1422;color:#F6F7F4;font:400 16px/1.3 Inter, ui-sans-serif, system-ui, sans-serif}.ds-campo__control[aria-invalid=true]{border-color:#F6F7F4;box-shadow:0 0 0 1px #F6F7F4}.ds-campo__control:focus-visible{outline:2px solid #F6F7F4;outline-offset:1px}.ds-campo__error{margin:0;color:#F6F7F4;font:500 13px/1.4 Inter, ui-sans-serif, system-ui, sans-serif}.ds-campo__error::before{content:'';display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}"
     }
   ],
   "narrative": {
     "northStar": "El panel de llegadas del aparcamiento",
-    "overview": "HUECO se lee como la pantalla de una parada de autobús, pero para aparcar: el mapa dice dónde y un tablero en vivo ordena las calles por cercanía. Cada cambio hace tic en su sitio: los dígitos ruedan, una plaza que se libera brota con un halo, y nada salta de lugar sin motivo. La base es el azul marino del icono; el verde del punto del logo es el único acento y siempre significa lo mismo: libre, o la acción que te lleva a una plaza libre.\n\nEl sistema es sobrio y oscuro, con mucho aire, tarjetas marino un punto más claras que el fondo, bordes finos de blanco roto y esquinas de la familia del icono. Huye de la plantilla genérica, de lo poco serio y del aspecto de web municipal antigua: aquí no hay rejillas de tarjetas con icono, ni gradientes, ni cristales decorativos. En el móvil, el mapa es dueño de la pantalla y todo lo demás vive en una hoja inferior.\n\nLa honestidad también es visual: lo simulado lleva su etiqueta («Demo», «VIRTUAL», «Simulada»), la plaza física es la única pintada de amarillo vial y solo dice «EN DIRECTO» cuando el Arduino contesta.",
+    "overview": "HUECO se lee como la pantalla de una parada de autobús, pero para aparcar: el mapa dice dónde y un tablero en vivo ordena las calles por cercanía. Cada cambio hace tic en su sitio: los dígitos ruedan, una plaza que se libera brota con un halo, y nada salta de lugar sin motivo. La base es el azul marino del icono; el verde del punto del logo es el único acento y siempre significa lo mismo: libre, o la acción que te lleva a una plaza libre.\n\nEl sistema es sobrio y oscuro, con mucho aire, tarjetas marino un punto más claras que el fondo, bordes finos de blanco roto y esquinas de la familia del icono. Huye de la plantilla genérica, de lo poco serio y del aspecto de web municipal antigua: aquí no hay rejillas de tarjetas con icono, ni gradientes, ni cristales decorativos. En el móvil, el mapa es dueño de la pantalla y todo lo demás vive en una hoja inferior.\n\nLa honestidad también es visual: lo simulado lleva su etiqueta («Demo», «VIRTUAL», «Simulada»), la plaza física es la única pintada de amarillo vial y solo dice «EN DIRECTO» cuando el Arduino contesta.\n\nLa landing para ayuntamientos (/) habla el mismo idioma con más voz: es un expediente técnico (portada, índice y siete apartados numerados) con el prototipo funcionando dentro. Su acción principal, «Solicita un piloto», va en blanco roto, porque no lleva a una plaza libre.",
     "keyCharacteristics": [
       "Azul marino en capas (fondo hondo → marino → tres superficies), sin grises neutros.",
       "Verde solo para «libre» y para la acción que lleva a una plaza libre (en el panel de administración la acción principal es blanco roto); rojo solo para «ocupada»; amarillo solo para la plaza física.",
       "Estado siempre por forma y texto además del color: punto redondo, cuadrado redondeado, cuadrado hueco.",
       "Cifras en vivo en JetBrains Mono tabular que ruedan dígito a dígito.",
       "La U de la plaza vista desde arriba como motivo: bahías del tablero y separadores de fila.",
-      "Movimiento corto con salida exponencial; todo se queda quieto con `prefers-reduced-motion`."
+      "Movimiento corto con salida exponencial; todo se queda quieto con `prefers-reduced-motion`.",
+      "En la landing, lo que falta se ve: [PENDIENTE: …] y [FOTO: …] en una marca discontinua, nunca una cifra de relleno."
     ],
     "rules": [
       {
@@ -478,6 +543,11 @@
         "name": "The Lens Rule",
         "body": "Lo que la pestaña no mira baja al 16 % de opacidad en el plano; la plaza elegida nunca se apaga.",
         "section": "components"
+      },
+      {
+        "name": "The Pending-Is-Visible Rule",
+        "section": "components",
+        "body": "Lo que falta (precio, cifras del problema, fotos, roles) se escribe [PENDIENTE: …] o [FOTO: …] y se pinta como una marca de borde discontinuo blanco roto. Nunca un número de relleno ni un «lorem»; cada ilustración con cifras lleva su nota («cifras de ejemplo»)."
       }
     ],
     "dos": [
@@ -487,7 +557,9 @@
       "**Do** separar capas por tono del marino y bordes de blanco roto al 10–18 %; sombras solo en lo que flota, con desplazamiento y desenfoque.",
       "**Do** mantener las esquinas en la familia del icono: 14 px en botones, 20 px en tarjetas, cápsulas en píldoras.",
       "**Do** dar al mapa todo el campo en el móvil y dejar el resto en la hoja inferior.",
-      "**Do** poner la etiqueta «Simulado» en cada cifra del panel que cuente plazas simuladas, y decir qué cuenta («47 plazas simuladas y HUE-000 (virtual)»)."
+      "**Do** poner la etiqueta «Simulado» en cada cifra del panel que cuente plazas simuladas, y decir qué cuenta («47 plazas simuladas y HUE-000 (virtual)»).",
+      "**Do** usar blanco roto para la acción principal de la landing («Solicita un piloto»): no lleva a una plaza libre.",
+      "**Do** marcar lo que falta con `[PENDIENTE: …]` y explicar cada ilustración con una nota."
     ],
     "donts": [
       "**Don't** añadir colores fuera de los seis de la marca ni grises neutros.",
@@ -496,7 +568,9 @@
       "**Don't** pintar el medidor de distancia de verde o rojo: la distancia es un dato y la ocupación la decide el sensor.",
       "**Don't** usar el verde en botones o interruptores del panel de administración: allí ninguna acción lleva a una plaza libre.",
       "**Don't** cargar fuentes, librerías ni teselas desde un CDN o un servicio con clave: todo va en local.",
-      "**Don't** caer en la plantilla genérica ni en la web municipal antigua: nada de rejillas de tarjetas con icono, gradientes, texto en degradado o cristal decorativo."
+      "**Don't** caer en la plantilla genérica ni en la web municipal antigua: nada de rejillas de tarjetas con icono, gradientes, texto en degradado o cristal decorativo.",
+      "**Don't** pintar de rojo los errores de un formulario: borde blanco roto, icono y texto.",
+      "**Don't** inventar cifras de mercado ni dejar una cifra de ejemplo sin su nota."
     ]
   }
 }

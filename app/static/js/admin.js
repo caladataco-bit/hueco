@@ -349,6 +349,9 @@
               this.cuentaLeads = datos;
               if (this.leadsCargados) this.cargarLeads();
               break;
+            case "lead_nuevo":   // alguien acaba de pedir un piloto desde la landing
+              this.avisar({ texto: `Solicitud de piloto: ${datos.ayuntamiento}`, sub: "Está en la pestaña Leads." });
+              break;
           }
         },
 

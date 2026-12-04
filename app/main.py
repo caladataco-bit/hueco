@@ -17,6 +17,7 @@ from .arduino.servicio import ServicioPlaca
 from .config import RAIZ, obtener_ajustes
 from .db import cerrar, crear_tablas
 from .estado import EstadoPlazas
+from .leads import FrenoEnvios
 from .rutas import admin, admin_api, api, publico, ws
 from .semilla import cargar_barrio, preparar_datos
 from .sesion import FrenoIntentos, MiddlewareSesion
@@ -61,6 +62,7 @@ async def ciclo_de_vida(app: FastAPI):
     app.state.hub, app.state.estado, app.state.sim, app.state.placa = hub, estado, sim, placa
     app.state.alertas = alertas
     app.state.freno = FrenoIntentos()  # contra la fuerza bruta en el login del admin
+    app.state.freno_piloto = FrenoEnvios()  # límite de solicitudes de piloto por IP
 
     placa.arrancar()
     fondo = [asyncio.create_task(sim.bucle(), name="simulador"),

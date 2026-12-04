@@ -60,8 +60,38 @@ typography:
     fontWeight: 600
     lineHeight: 1
     fontFeature: "tnum"
+  portada:
+    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(40px, 5.6vw, 76px)"
+    fontWeight: 600
+    lineHeight: 1.02
+    letterSpacing: "-0.035em"
+  apartado:
+    fontFamily: "Poppins, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(30px, 3.5vw, 46px)"
+    fontWeight: 600
+    lineHeight: 1.08
+    letterSpacing: "-0.025em"
+  entradilla:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "clamp(17px, 1.4vw, 20px)"
+    fontWeight: 400
+    lineHeight: 1.55
+  nota:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.5
+  cifra:
+    fontFamily: "JetBrains Mono, ui-monospace, SF Mono, Menlo, Consolas, monospace"
+    fontSize: "28px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+    fontFeature: "tnum"
 rounded:
   s: "6px"
+  control: "12px"
   m: "14px"
   l: "20px"
   icono: "26%"
@@ -98,9 +128,15 @@ components:
   boton-claro-bajo:
     backgroundColor: "{colors.blanco-roto}"
     textColor: "{colors.marino}"
-    rounded: "12px"
+    rounded: "{rounded.control}"
     height: "40px"
     padding: "0 16px"
+  boton-claro-alto:
+    backgroundColor: "{colors.blanco-roto}"
+    textColor: "{colors.marino}"
+    rounded: "{rounded.m}"
+    height: "52px"
+    padding: "0 24px"
   boton-fantasma:
     textColor: "{colors.texto-2}"
     rounded: "{rounded.m}"
@@ -109,7 +145,7 @@ components:
   boton-icono:
     backgroundColor: "{colors.superficie-2}"
     textColor: "{colors.texto-2}"
-    rounded: "12px"
+    rounded: "{rounded.control}"
     size: "40px"
   pildora:
     backgroundColor: "{colors.superficie-1}"
@@ -126,7 +162,7 @@ components:
     padding: "0 7px"
   segmentos:
     backgroundColor: "{colors.marino-hondo}"
-    rounded: "12px"
+    rounded: "{rounded.control}"
     padding: "3px"
   segmento-activo:
     backgroundColor: "{colors.superficie-3}"
@@ -144,11 +180,21 @@ components:
     rounded: "16px"
     padding: "10px 10px 10px 14px"
   fila-tablero:
-    rounded: "12px"
+    rounded: "{rounded.control}"
     padding: "11px 8px"
   bahia:
     width: "13px"
     height: "17px"
+  campo:
+    backgroundColor: "{colors.marino-hondo}"
+    textColor: "{colors.blanco-roto}"
+    rounded: "{rounded.control}"
+    height: "44px"
+    padding: "10px 12px"
+  marca-pendiente:
+    textColor: "{colors.blanco-roto}"
+    rounded: "{rounded.s}"
+    padding: "1px 6px"
 ---
 
 # Design System: HUECO
@@ -163,6 +209,8 @@ El sistema es sobrio y oscuro, con mucho aire, tarjetas marino un punto más cla
 
 La honestidad también es visual: lo simulado lleva su etiqueta («Demo», «VIRTUAL», «Simulada»), la plaza física es la única pintada de amarillo vial y solo dice «EN DIRECTO» cuando el Arduino contesta.
 
+La landing para ayuntamientos (`/`) habla el mismo idioma con más voz: es un expediente técnico (portada, índice y siete apartados numerados) con el prototipo funcionando dentro. Su acción principal, «Solicita un piloto», va en blanco roto, porque no lleva a una plaza libre.
+
 **Key Characteristics:**
 - Azul marino en capas (fondo hondo → marino → tres superficies), sin grises neutros.
 - Verde solo para «libre» y para la acción que lleva a una plaza libre (en el panel de administración la acción principal es blanco roto); rojo solo para «ocupada»; amarillo solo para la plaza física.
@@ -170,6 +218,7 @@ La honestidad también es visual: lo simulado lleva su etiqueta («Demo», «VIR
 - Cifras en vivo en JetBrains Mono tabular que ruedan dígito a dígito.
 - La U de la plaza vista desde arriba como motivo: bahías del tablero y separadores de fila.
 - Movimiento corto con salida exponencial; todo se queda quieto con `prefers-reduced-motion`.
+- En la landing, lo que falta se ve: `[PENDIENTE: …]` y `[FOTO: …]` en una marca discontinua, nunca una cifra de relleno.
 
 ## Colors
 
@@ -217,10 +266,19 @@ Una paleta de marca cerrada medida en los PNG del logo: marino de base, verde de
 - **Label** (Inter 600, 12 px; +0,04 em): píldoras, selector de idioma, chips de estado y nombres de avenidas en el mapa (en mayúsculas). Nunca por debajo de 12 px.
 - **Data** (JetBrains Mono 600, 14 px; cifras tabulares): libres por calle, distancias, identificador del sensor, URL del QR y escala del medidor.
 
+La landing añade cinco pasos y no usa ninguno más:
+- **Portada** (Poppins 600, de 40 a 76 px según el ancho; 1,02; −0,035 em): el titular, como mucho 13 caracteres por línea.
+- **Apartado** (Poppins 600, de 30 a 46 px; 1,08; −0,025 em): el título de cada apartado, con su número delante en Mono, tinta 3 y algo más de la mitad del tamaño.
+- **Entradilla** (Inter 400, de 17 a 20 px; 1,55; tinta 2): la de la portada, la de cada apartado y el texto junto al formulario; 50–62 caracteres por línea.
+- **Nota** (Inter 400, 13 px; 1,5; tinta 3): pies de figura, avisos de «de ejemplo» y créditos.
+- **Cifra** (JetBrains Mono 600, 28 px; −0,02 em): las plazas libres de la franja en vivo y los números de los ODS.
+
+Dentro de los apartados, los subtítulos son **Title** (16 px), el texto **Body** (16 px), lo secundario 14 px y las etiquetas 12 px. Los textos dentro de las ilustraciones (el rótulo del umbral, la pantalla del móvil) escalan con su dibujo.
+
 ### Named Rules
 **The Rolling Digits Rule.** Toda cifra que cambia en vivo rueda dígito a dígito (600 ms, salida exponencial) en su sitio; la columna no se mueve, solo los dígitos. Con movimiento reducido cambia sin animación.
 
-**The Mono-Is-Data Rule.** JetBrains Mono solo para números, medidas, identificadores y direcciones; nunca como disfraz «técnico» de un texto.
+**The Mono-Is-Data Rule.** JetBrains Mono solo para números, medidas, identificadores y direcciones; nunca como disfraz «técnico» de un texto. En la landing también los números de apartado y las líneas del protocolo serie (`2`, `OCUPADA:1`).
 
 ## Layout
 
@@ -231,6 +289,8 @@ Desde 900 px, una columna de 400 px a la izquierda con lo mismo y el QR fijo aba
 El ritmo es de múltiplos de 4 (4, 8, 12, 16, 24, 32 y 48 px): grupos apretados dentro de una tarjeta, 24 px entre bloques del panel. Las capas flotantes sobre el mapa (avisos, controles) respetan la hoja: el encuadre del mapa descuenta su altura visible.
 
 El panel de administración usa el mismo plano como mesa de trabajo. En escritorio lleva una barra de 64 px, un raíl de pestañas de 84 px (icono SVG y rótulo), un dock de 420 px con la pestaña activa y el plano en el resto. Por debajo de 1280 px el raíl baja a 80 px y el dock a 372 px. El dock se desplaza por dentro; la página no. Por debajo de 900 px todo se apila: barra fija de 56 px, plano de 42 dvh (mínimo 260 px), pestañas en una fila desplazable que se queda fija bajo la barra, y el contenido de la pestaña debajo. La barra del móvil se queda con el icono, la píldora de la placa y Salir, y la de alertas vuelve en cuanto hay una abierta.
+
+La landing va en una columna de 1200 px como máximo, con márgenes de 20 a 56 px y la barra fija de 64 px (56 px en el móvil, donde el botón se queda en «Piloto»). La portada va a dos columnas desde 960 px: texto a la izquierda y la fila de plazas a la derecha. Desde 1100 px el expediente se parte en un índice fijo de 200 px a la izquierda y los apartados a la derecha; por debajo, el índice es una caja al principio. Los apartados se separan de 72 a 128 px y cada cabecera lleva encima la U plana. En «Cómo funciona» los tres pasos van en fila desde 880 px; en el móvil se apilan y el botón «Aparca un coche» flota abajo mientras se ve la cadena.
 
 ## Elevation & Depth
 
@@ -245,7 +305,7 @@ Profundidad por capas tonales: cada capa es el mismo marino un punto más claro 
 
 ## Shapes
 
-Las esquinas salen del icono: su radio es el 26 % del lado. Los botones usan 14 px (el 26 % de un botón de 52 px), las tarjetas 20 px, los avisos 16 px, las filas, los botones de icono y los controles 12 px, y las píldoras y el selector de idioma son cápsulas. La hoja inferior tiene 24 px arriba. Lo que va dentro de un control con aire alrededor es concéntrico: el segmento activo, a 3 px del borde de un control de 12 px, lleva 9 px, y los elementos de lista dentro de una tarjeta, 10 px. Las marcas de datos son casi rectas: celdas del mapa de calor de 3 px y muestras de leyenda y barras de 2 px.
+Las esquinas salen del icono: su radio es el 26 % del lado. Los botones usan 14 px (el 26 % de un botón de 52 px), las tarjetas 20 px, los avisos 16 px, las filas, los botones de icono y los controles 12 px, y las píldoras y el selector de idioma son cápsulas. La hoja inferior tiene 24 px arriba. Lo que va dentro de un control con aire alrededor es concéntrico: el segmento activo, a 3 px del borde de un control de 12 px, lleva 9 px, y los elementos de lista dentro de una tarjeta, 10 px. Las marcas de datos son casi rectas: celdas del mapa de calor de 3 px y muestras de leyenda y barras de 2 px. Los 12 px de los controles son un paso propio de la escala (`rounded.control`): campos, botones bajos, botones de icono, controles segmentados y filas. Las ilustraciones (bahías, coches, el móvil de «Cómo funciona») tienen su propia geometría y no cuentan como componentes.
 
 La U es el motivo: la plaza vista desde arriba. Cada plaza del tablero es una bahía en U (línea de 2 px al 30 %, abierta por arriba, esquinas inferiores de 5 px) con su estado dentro: punto verde si está libre y bloque rojo si está ocupada. Las filas del tablero se separan con una U muy plana: línea fina con dos patas de 5 px. En el mapa, libre es un círculo de 12 px con halo que late, ocupada un cuadrado de esquinas de 3 px y sin dato un cuadrado hueco con contorno gris. El sensor físico es un punto mayor (15 px) con anillo amarillo.
 
@@ -286,6 +346,9 @@ Una tarjeta flotante (superficie-2, 16 px, sombra flotante) con el icono, «Se a
 ### Controles segmentados
 Para elegir una opción entre pocas (velocidad del simulador, estado de un lead, tipo de plaza). Es una cápsula de 12 px en marino hondo con borde al 10 % y 3 px de aire. La opción activa sube a superficie-3 con texto blanco roto, y las demás quedan en tinta 3 (Inter 600 13 px, 34 px de alto). Los interruptores del panel van en blanco roto cuando están encendidos, nunca en verde.
 
+### Campos de formulario
+Campo en marino hondo con borde al 18 %, esquinas de 12 px y 44 px de alto; en la landing, 48 px y letra de 16 px para que el móvil no amplíe la página al escribir. Rótulo encima en Inter 600 13–14 px, «(opcional)» en tinta 3 y los obligatorios con «*» explicado arriba. Foco con contorno blanco roto de 2 px. **Error:** borde y anillo de blanco roto y un mensaje debajo con un icono de aviso dibujado; nunca rojo, porque el rojo es «ocupada». La casilla de consentimiento es un cuadrado de 22 px que se rellena de blanco roto con la marca en marino.
+
 ### Desplegables
 «Ver las lecturas como tabla», «Puertos USB vistos» y «Dados de baja» se abren con un chevron dibujado de 14 px (una máscara SVG del color del texto) que gira 90° al abrir. No llevan el triángulo del navegador.
 
@@ -307,6 +370,25 @@ Las piezas del panel:
 
 **The Lens Rule.** Lo que la pestaña no mira baja al 16 % de opacidad en el plano; la plaza elegida nunca se apaga.
 
+### Landing: el expediente
+Las piezas de `/`, de arriba abajo:
+- **Portada:** titular, entradilla, «Solicita un piloto» (blanco roto, 52 px) y «Ver Russafa en directo» (secundario). A la derecha, la fila de plazas: cinco bahías en U vistas desde arriba sobre marino hondo, con coches rojos. El de en medio se va, el sensor hace ping, la U se pone blanca y brota el punto verde que late: el icono de HUECO. Después entra el aviso «Se acaba de liberar una plaza». Se puede repetir con un botón de icono.
+- **Franja en vivo:** píldora «En vivo», «Russafa ahora» y las plazas libres en **Cifra** verde que rueda, con la nota honesta de lo simulado.
+- **Índice:** cada entrada lleva una bahía, el número en Mono y el nombre. La que se está leyendo se enciende en blanco roto, con un punto dentro de la U; nunca una raya de color al lado.
+- **Apartados:** número en Mono más título, entradilla y contenido; encima de cada cabecera, la U plana.
+- **Foto cenital (01):** «Sin HUECO / Con HUECO» con un control segmentado. Sin HUECO, la vuelta a la manzana a trazos blancos. Con HUECO, aparecen las marcas (punto verde libre, cuadrado rojo ocupada), se dibuja la ruta directa y la etiqueta «Tu plaza» en blanco roto. Se pasa a «Con HUECO» sola una vez, salvo con movimiento reducido. Debajo, las cifras del problema como filas de datos, todas `[PENDIENTE: …]`.
+- **Cadena (02):** sensor de perfil (raya amarilla del umbral, ondas, LED), consola del servidor con flechas → ← y las respuestas reales del protocolo, y un móvil con el plano. «Aparca un coche» la recorre entera; entre paso y paso viaja una señal blanca.
+- **Ficha técnica (03):** filas `dt`/`dd` separadas por la U plana, junto al hueco para la foto de la carcasa.
+- **Comparativa (04):** tabla de verdad con la columna de HUECO en superficie-1. En el móvil, cada fila pasa a bloque con el nombre de la columna delante.
+- **ODS (05):** sellos de 76 px con el número en **Cifra** y la fórmula del CO₂ evitado: una línea por término, con el operador delante y el valor `[PENDIENTE: …]`.
+- **Equipo (06):** iniciales en un cuadrado discontinuo del radio del icono (las fotos son `[FOTO: …]`).
+- **Solicita un piloto (07):** formulario en una tarjeta de superficie-1. Al enviarlo, el formulario se sustituye por «Solicitud recibida», con el icono, y el foco va ahí.
+
+**The Pending-Is-Visible Rule.** Lo que falta (precio, cifras del problema, fotos, roles) se escribe `[PENDIENTE: …]` o `[FOTO: …]`. Se pinta como una marca de borde discontinuo blanco roto al 50 %, esquinas de 6 px y texto blanco roto en Inter 600. Nunca un número de relleno ni un «lorem». Cada ilustración con cifras lleva su nota («cifras de ejemplo»).
+
+### Fotos
+Solo fotos cenitales de aparcamientos, desaturadas, con una capa marino al 50 %, que sube al 68 % cuando se pintan marcas encima. Las marcas dibujadas sobre una foto son de ejemplo y el pie lo dice. Cada foto que se publica lleva su procedencia (origen, licencia, recorte y procesado) en `app/static/img/LEEME.md`.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -317,6 +399,8 @@ Las piezas del panel:
 - **Do** mantener las esquinas en la familia del icono: 14 px en botones, 20 px en tarjetas, cápsulas en píldoras.
 - **Do** dar al mapa todo el campo en el móvil y dejar el resto en la hoja inferior.
 - **Do** poner la etiqueta «Simulado» en cada cifra del panel que cuente plazas simuladas, y decir qué cuenta («47 plazas simuladas y HUE-000 (virtual)»).
+- **Do** usar blanco roto para la acción principal de la landing («Solicita un piloto»): no lleva a una plaza libre.
+- **Do** marcar lo que falta con `[PENDIENTE: …]` y explicar cada ilustración con una nota.
 
 ### Don't:
 - **Don't** añadir colores fuera de los seis de la marca ni grises neutros.
@@ -326,3 +410,5 @@ Las piezas del panel:
 - **Don't** usar el verde en botones o interruptores del panel de administración: allí ninguna acción lleva a una plaza libre.
 - **Don't** cargar fuentes, librerías ni teselas desde un CDN o un servicio con clave: todo va en local.
 - **Don't** caer en la plantilla genérica ni en la web municipal antigua: nada de rejillas de tarjetas con icono, gradientes, texto en degradado o cristal decorativo.
+- **Don't** pintar de rojo los errores de un formulario: borde blanco roto, icono y texto.
+- **Don't** inventar cifras de mercado ni dejar una cifra de ejemplo sin su nota.

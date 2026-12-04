@@ -131,15 +131,59 @@ nunca (sin placa, la plaza sale «sin dato»).
 
 ## 4. Qué funciona ahora
 
-> Estado: **fase 4 de 6** (backend, simulador, conexión con el Arduino, mapa público y panel de administración).
+> Estado: **fase 5 de 6** (backend, simulador, conexión con el Arduino, mapa público, panel de administración y landing).
 
+- <http://127.0.0.1:8000> · **la landing para ayuntamientos**, con el formulario «Solicita un piloto» (ver abajo).
 - <http://127.0.0.1:8000/mapa> · **«Encuentra hueco»**, el mapa público en vivo de Russafa (ver abajo).
 - <http://127.0.0.1:8000/admin> · **panel de administración**, con contraseña (ver abajo).
-- <http://127.0.0.1:8000> · página provisional: contadores en directo y la plaza del Arduino (en la fase 5 será la landing).
 - <http://127.0.0.1:8000/api/docs> · documentación interactiva de la API (puedes probar cada llamada).
 - API: `/api/plazas`, `/api/resumen`, `/api/barrio`, `/api/estado`, `/api/placa`, `/api/calles` (plano de calles).
   Tiempo real: WebSocket `/ws`.
 - `/marca/…` · el kit de marca: logo e icono en SVG (para fondo claro y oscuro), favicon e icono de app.
+
+### La landing para ayuntamientos
+
+La portada de la web (`/`, en español o inglés con el selector ES/EN o `?lang=en`) es un expediente
+técnico: portada, índice y siete apartados numerados.
+
+- **Portada**: una fila de plazas ocupadas en la que un coche se va y la plaza se queda con el punto
+  verde (el icono de HUECO). Se repite con el botón de la flecha circular. Debajo, Russafa en directo
+  (con su etiqueta de demo si no hay placa).
+- **01 El problema**: foto de un aparcamiento con «Sin HUECO / Con HUECO» y las cifras del problema
+  (pendientes, con su fuente).
+- **02 Cómo funciona**: «Aparca un coche» recorre sensor → servidor → móvil con los mensajes reales
+  del protocolo (`2` → `OCUPADA:1`, `1` → `DIST_CM:18`). Es una ilustración: no toca la placa.
+- **03 El producto**: ficha técnica del prototipo y hueco para la foto de la carcasa.
+- **04 Sin cámaras ni obras**: comparativa con cámaras y sensores enterrados.
+- **05 ODS 11 y 13**: la fórmula del CO₂ evitado, sin cifras inventadas.
+- **06 El equipo**.
+- **07 Solicita un piloto**: el formulario.
+
+Lo que falta por poner sale marcado en la propia página como `[PENDIENTE: …]` o `[FOTO: …]`. Todo
+está en `app/i18n.py` (español e inglés):
+- Cifras del problema con su fuente: minutos buscando aparcamiento en València, % del tráfico del
+  centro que busca sitio y CO₂ al año.
+- Precio por plaza, y alcance, duración y precio del piloto.
+- Conexión del producto final.
+- Valores de la fórmula del CO₂: vueltas evitadas (se medirán en el piloto), km por vuelta y g de CO₂
+  por km.
+- Equipo: roles, fotos y apellido de Dani.
+- Foto o render de la carcasa.
+- Nombre del fotógrafo de Pexels.
+
+**El formulario** guarda la solicitud en la base de datos (`POST /piloto`). Al momento aparece en
+la pestaña **Leads** del panel, con un aviso si el panel está abierto. Funciona también sin
+JavaScript. Defensas:
+- Solo acepta envíos desde la propia web.
+- Lleva una trampa para robots: un campo oculto que, si llega relleno, no se guarda.
+- Admite como mucho 10 solicitudes cada 10 minutos por IP y 100 por hora en total. Los envíos con
+  errores no cuentan.
+
+Para probarlo: rellena el formulario en <http://127.0.0.1:8000/#piloto> y mira la pestaña Leads de
+<http://127.0.0.1:8000/admin>.
+
+La foto del aparcamiento es de Pexels; su procedencia y cómo se ha recortado están en
+`app/static/img/LEEME.md`.
 
 ### El mapa «Encuentra hueco»
 
@@ -177,7 +221,8 @@ que enseña.
   mismo). Para probarlo, elige una plaza simulada y pulsa «Simular fallo». Si el portátil se duerme,
   al despertar no salta ninguna alerta falsa: el silencio se cuenta desde que vuelve.
 - **Leads**: ayuntamientos que piden un piloto, con estado (nuevo, contactado, reunión, cerrado) y
-  notas que se guardan solas. Por ahora se añaden a mano; en la fase 5 llegarán desde la landing.
+  notas que se guardan solas. Llegan solos desde el formulario de la landing (con un aviso en el
+  panel) y también se pueden añadir a mano.
 
 Todo lo que sale de plazas simuladas lleva la etiqueta **Simulado**, también la cifra grande de
 ocupación. Sin Arduino, la placa sale como **VIRTUAL** y sus datos no cuentan como reales.
@@ -243,13 +288,15 @@ app/
   sesion.py               sesión del admin (contraseña hasheada, cookie firmada)
   alertas.py              alertas por sensores sin señal
   estadisticas.py         mapa de calor, rotación y tiempo medio (del historial sintético)
-  leads.py, exportar.py   leads de ayuntamientos y CSV
+  leads.py, exportar.py   leads de ayuntamientos (y la validación del formulario de la landing) y CSV
   panel.py                fotos del estado para el tiempo real y el reset de la demo
   rutas/                  API, WebSocket, páginas y QR (admin.py y admin_api.py: el panel)
   i18n.py                 textos de la web en español e inglés
-  templates/              HTML (base.html común, mapa.html, admin.html, admin_entrar.html)
-  static/css/             hueco.css (sistema visual común), plano.css (el plano), mapa.css y admin.css
-  static/js/              tiempo-real.js (WebSocket con reconexión), comun.js (piezas comunes), mapa.js y admin.js
+  plantillas.py           Jinja y el filtro que marca los [PENDIENTE: …]
+  templates/              HTML (base.html común, landing.html, mapa.html, admin.html, admin_entrar.html)
+  static/css/             hueco.css (sistema visual común), plano.css (el plano), landing.css, mapa.css y admin.css
+  static/js/              tiempo-real.js (WebSocket con reconexión), comun.js (piezas comunes), landing.js, mapa.js y admin.js
+  static/img/             la foto de la landing y su procedencia (LEEME.md)
   static/vendor/          Leaflet, Alpine.js y fuentes, en local (sin CDN)
 assets/brand/             logo e icono (PNG originales y redibujo en SVG), favicon
 data/russafa.json         plazas sobre calles reales (generadas desde OpenStreetMap)
@@ -275,4 +322,5 @@ run.py                    el comando único
 ## Créditos
 
 Datos del mapa © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licencia ODbL.
+Foto del aparcamiento de la landing: [Pexels](https://www.pexels.com/photo/aerial-night-view-of-urban-parking-lot-29206202/) (licencia de Pexels; detalles en `app/static/img/LEEME.md`).
 Tipografías Poppins, Inter y JetBrains Mono (SIL Open Font License). Leaflet (BSD-2-Clause) y Alpine.js (MIT).

@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+{# Landing para ayuntamientos: un expediente (portada, índice y siete apartados numerados) con el prototipo
+   funcionando dentro. Lo que se mueve está en static/js/landing.js (componente Alpine «landing»).
+   Lo que aún falta va en los textos como [PENDIENTE: …] o [FOTO: …] y el filtro `pendientes` lo marca. #}
+
+{% macro campo(nombre, tipo="text", obligatorio=false, auto="", maximo=120, ancho=false, ayuda="", extra="") %}
+{%- set C = t.landing.campos -%}
+<div class="campo{% if ancho %} campo--ancho{% endif %}" :class="errores.{{ nombre }} ? 'campo--error' : ''">
+  <label class="campo__rotulo" for="f-{{ nombre }}">{{ C[nombre] }}
+    {%- if obligatorio %}<span class="campo__obligatorio" aria-hidden="true"> *</span>{% else %} <small>({{ t.landing.opcional }})</small>{% endif %}</label>
+  {% if tipo == "textarea" -%}
+  <textarea class="campo__control" id="f-{{ nombre }}" name="{{ nombre }}" rows="4" maxlength="{{ maximo }}"
+            x-model="f.{{ nombre }}" :aria-invalid="errores.{{ nombre }} ? 'true' : null" aria-describedby="e-{{ nombre }}"
+            @input="limpiarError('{{ nombre }}')"></textarea>
+  {%- else -%}
+  <input class="campo__control" id="f-{{ nombre }}" name="{{ nombre }}" type="{{ tipo }}" maxlength="{{ maximo }}"
+         {%- if obligatorio %} required{% endif %}{% if auto %} autocomplete="{{ auto }}"{% endif %} {{ extra | safe }}
+         x-model.trim="f.{{ nombre }}" :aria-invalid="errores.{{ nombre }} ? 'true' : null"
+         aria-describedby="{% if ayuda %}a-{{ nombre }} {% endif %}e-{{ nombre }}" @input="limpiarError('{{ nombre }}')">
+  {%- endif %}
+  {% if ayuda %}<p class="campo__ayuda" id="a-{{ nombre }}">{{ ayuda }}</p>{% endif %}
+  <p class="campo__error" id="e-{{ nombre }}" x-text="errores.{{ nombre }} ? t.errores[errores.{{ nombre }}] : ''"></p>
+</div>
+{% endmacro %}
+
+{% block titulo %}{{ t.landing.titulo_pagina }}{% endblock %}
+{% block descripcion %}<meta name="description" content="{{ t.landing.descripcion }}">{% endblock %}
+{% block cabeza %}
+  <link rel="stylesheet" href="/static/css/landing.css">
+{% endblock %}
+{% block clase_body %}pagina-landing{% endblock %}
+{% block atributos_body %}x-data="landing"{% endblock %}
+
+{% block cuerpo %}
+{% set L = t.landing %}
+{% set J = t.landing_js %}
+<a class="saltar" href="#contenido">{{ L.saltar }}</a>
+
+<header class="cabecera">
+  <a class="cabecera__marca" href="/" aria-label="HUECO">
+    <img class="cabecera__icono" src="/marca/icono_hueco_oscuro.svg" alt="" width="32" height="32">
+    <img class="cabecera__logo" src="/marca/marca_hueco_oscuro.svg" alt="" width="116" height="26">
+  </a>
+  <a class="pildora pildora--vivo cabecera__mapa" href="/mapa">
+    <span class="pildora__punto" aria-hidden="true"></span>{{ L.nav_mapa }}
+  </a>
+  <div class="cabecera__fin">
+    <nav class="idioma" aria-label="{{ t.comun.idioma }}">
+      <a href="?lang=es" hreflang="es" lang="es" aria-label="Español" {% if lang == 'es' %}aria-current="true"{% endif %}>ES</a>
+      <a href="?lang=en" hreflang="en" lang="en" aria-label="English" {% if lang == 'en' %}aria-current="true"{% endif %}>EN</a>
+    </nav>
+    <a class="boton boton--claro boton--bajo cabecera__cta" href="#piloto">
+      <span class="cabecera__cta-largo">{{ L.nav_piloto }}</span>
+      <span class="cabecera__cta-corto" aria-hidden="true">{{ L.nav_piloto_corto }}</span>
+    </a>
+  </div>
+</header>
+
+<main id="contenido">
+  {# ---------- Portada ---------- #}
+  <section class="portada" aria-labelledby="portada-titulo">
+    <div class="portada__texto">
+      <h1 id="portada-titulo">{{ L.h1 }}</h1>
+      <p class="portada__entradilla">{{ L.entradilla }}</p>
+      <div class="portada__acciones">
+        <a class="boton boton--claro boton--alto" href="#piloto">{{ L.cta }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="boton boton--secundario" href="/mapa">{{ L.cta_vivo }}</a>
+      </div>
+    </div>
+
+    {# Una fila de plazas vistas desde arriba: todas ocupadas; un coche sale y la del medio se queda
+       libre, con la U blanca y el punto verde: el icono de HUECO #}
+    <figure class="fila fila--anima" x-ref="fila">
+      <svg class="fila__dibujo" viewBox="0 0 520 340" role="img" aria-label="{{ L.fila_label }}">
+        <line class="fila__raya" x1="0" y1="70" x2="520" y2="70"/>
+        <line class="fila__bordillo" x1="20" y1="314" x2="500" y2="314"/>
+        {% for i in range(5) %}{% set x = 32 + i * 94 %}
+        <g class="plaza{% if i == 2 %} plaza--se-libera{% endif %}">
+          <path class="plaza__u" d="M{{ x }} 150V274a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V150"/>
+          <rect class="plaza__carcasa" x="{{ x + 24 }}" y="262" width="32" height="12" rx="6"/>
+          <circle class="plaza__led" cx="{{ x + 40 }}" cy="268" r="2.6"/>
+          {% if i == 2 %}
+          <circle class="plaza__ping" cx="{{ x + 40 }}" cy="268" r="10"/>
+          <circle class="plaza__ping plaza__ping--2" cx="{{ x + 40 }}" cy="268" r="10"/>
+          <circle class="plaza__halo" cx="{{ x + 40 }}" cy="206" r="13"/>
+          <circle class="plaza__libre" cx="{{ x + 40 }}" cy="206" r="13"/>
+          {% endif %}
+          <g class="plaza__coche">
+            <rect x="{{ x + 12 }}" y="166" width="56" height="108" rx="12"/>
+            <rect class="plaza__luna" x="{{ x + 18 }}" y="188" width="44" height="17" rx="5"/>
+            <rect class="plaza__luna plaza__luna--tras" x="{{ x + 21 }}" y="250" width="38" height="10" rx="4"/>
+          </g>
+        </g>
+        {% endfor %}
+      </svg>
+      <div class="aviso fila__aviso" aria-hidden="true">
+        <span class="bahia bahia--libre" aria-hidden="true"></span>
+        <p class="aviso__texto">{{ L.aviso_texto }}<small>{{ L.aviso_sub }}</small></p>
+      </div>
+      <figcaption class="fila__pie">
+        <span class="leyenda"><span class="marca-estado marca-estado--libre" aria-hidden="true"></span>{{ L.fila_libre }}</span>
+        <span class="leyenda"><span class="marca-estado marca-estado--ocupada" aria-hidden="true"></span>{{ L.fila_ocupada }}</span>
+        <button class="fila__repetir" type="button" @click="repetirFila()" title="{{ L.repetir }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          <span class="solo-lectores">{{ L.repetir }}</span>
+        </button>
+      </figcaption>
+    </figure>
+  </section>
+
+  {# ---------- Russafa en directo (los datos de verdad del sistema, con su etiqueta de demo) ---------- #}
+  <section class="vivo" aria-label="{{ L.vivo_titulo }}">
+    <div class="vivo__dentro">
+      <span class="pildora" :class="conectado ? 'pildora--vivo' : ''">
+        <span class="pildora__punto" aria-hidden="true"></span>
+        <span x-text="conectado ? t.en_vivo : t.reconectando">{{ t.comun.en_vivo }}</span>
+      </span>
+      <p class="vivo__cifra">
+        <span class="vivo__lugar">{{ L.vivo_titulo }}</span>
+        <strong class="vivo__libres" x-digitos="libres">{{ resumen.libres }}</strong>
+        <span x-text="textoLibres">{{ t.js.libres_n[0] if resumen.libres == 1 else t.js.libres_n[1] }}</span>
+        <span class="vivo__total" x-text="textoTotal">{{ t.js.de_total | replace('{total}', resumen.total) }}</span>
+      </p>
+      <p class="vivo__nota" x-text="textoHonesto">{{ (t.js.honesto_directo if en_directo else t.js.honesto_virtual) | replace('{sensor}', sensor_fisico) }}</p>
+      <a class="vivo__enlace" href="/mapa">{{ L.vivo_abrir }}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <div class="expediente">
+    {# ---------- Índice: el número de cada apartado es el que lo enlaza ---------- #}
+    <nav class="indice" aria-labelledby="indice-titulo">
+      <h2 class="indice__titulo" id="indice-titulo">{{ L.indice }}</h2>
+      <ol class="indice__lista">
+        {% for id, nombre in L.apartados %}
+        <li><a href="#{{ id }}" :aria-current="actual === '{{ id }}' ? 'true' : null">
+          <span class="bahia indice__bahia" aria-hidden="true"></span>
+          <span class="indice__num cifras">0{{ loop.index }}</span>
+          <span class="indice__nombre">{{ nombre }}</span>
+        </a></li>
+        {% endfor %}
+      </ol>
+    </nav>
+
+    <div class="apartados">
+      {# ---------- 01 · El problema ---------- #}
+      <section class="apartado" id="problema" aria-labelledby="problema-titulo">
+        <div class="apartado__cabeza">
+          <h2 id="problema-titulo"><span class="apartado__num cifras">01</span> {{ L.problema_h2 }}</h2>
+          <p class="apartado__lead">{{ L.problema_lead }}</p>
+        </div>
+
+        <figure class="foto" :class="'foto--' + vista" x-ref="foto">
+          <fieldset class="segmentos foto__control">
+            <legend class="solo-lectores">{{ L.seg_label }}</legend>
+            <label><input type="radio" name="vista" value="sin" x-model="vista" @change="vistaTocada = true" checked><span>{{ L.seg_sin }}</span></label>
+            <label><input type="radio" name="vista" value="con" x-model="vista" @change="vistaTocada = true"><span>{{ L.seg_con }}</span></label>
+          </fieldset>
+          <div class="foto__marco">
+            <img src="/static/img/aparcamiento-noche-1600.jpg"
+                 srcset="/static/img/aparcamiento-noche-900.jpg 900w, /static/img/aparcamiento-noche-1600.jpg 1600w"
+                 sizes="(min-width: 1180px) 880px, 100vw" width="1600" height="1066" alt="{{ L.foto_alt }}"
+                 loading="lazy" decoding="async">
+            <svg class="foto__rutas" viewBox="0 0 2400 1600" preserveAspectRatio="none" aria-hidden="true">
+              <path class="foto__vuelta" d="M1188 800H1970a100 100 0 0 1 100 100v10a100 100 0 0 1-100 100H430a100 100 0 0 1-100-100v-10a100 100 0 0 1 100-100H1188"/>
+              <path class="foto__directa" pathLength="100" d="M1188 820V430q0-22 22-22h262"/>
+            </svg>
+            <ul class="foto__plazas" aria-hidden="true">
+              {% for x, y, libre in plazas_foto %}
+              <li class="pf {{ 'pf--libre' if libre else 'pf--ocupada' }}{% if (x, y) == destino_foto %} pf--destino{% endif %}" style="--x: {{ x }}%; --y: {{ y }}%; --i: {{ loop.index0 }}"></li>
+              {% endfor %}
+            </ul>
+            <span class="foto__rotulo foto__rotulo--buscando" aria-hidden="true">{{ L.buscando }}</span>
+            <span class="foto__rotulo foto__rotulo--destino" aria-hidden="true" style="--x: {{ destino_foto[0] }}%; --y: {{ destino_foto[1] }}%">{{ L.tu_plaza }}</span>
+          </div>
+          <p class="solo-lectores" aria-live="polite" x-text="vista === 'con' ? t.foto_estado_con : t.foto_estado_sin">{{ J.foto_estado_sin }}</p>
+          <figcaption class="nota">{{ L.foto_pie }}</figcaption>
+        </figure>
+
+        <dl class="datos">
+          {% for c in L.cifras %}
+          <div class="datos__fila"><dt>{{ c.etiqueta }}</dt><dd>{{ c.pendiente | pendientes }}</dd></div>
+          {% endfor %}
+        </dl>
+        <p class="nota">{{ L.cifras_nota }}</p>
+      </section>
+
+      {# ---------- 02 · Cómo funciona: la cadena real (sensor → servidor → móvil) ---------- #}
+      <section class="apartado" id="como" aria-labelledby="como-titulo">
+        <div class="apartado__cabeza">
+          <h2 id="como-titulo"><span class="apartado__num cifras">02</span> {{ L.como_h2 }}</h2>
+          <p class="apartado__lead">{{ L.como_lead }}</p>
+        </div>
+
+        <div class="cadena" x-ref="cadena" :data-fase="fase" role="group" aria-label="{{ L.diagrama_label }}">
+          <ol class="cadena__pasos">
+            <li class="paso paso--sensor">
+              <h3><span class="paso__num cifras">1</span> {{ L.pasos[0].titulo }}</h3>
+              <p>{{ L.pasos[0].texto | replace('{umbral}', umbral_cm | string) }}</p>
+              <div class="paso__escena" aria-hidden="true">
+                <svg class="sensor" :class="{ 'sensor--ocupada': sensorOcupada, 'sensor--mide': fase === 'mide' }" viewBox="0 0 280 170">
+                  <line class="sensor__suelo" x1="0" y1="150" x2="280" y2="150"/>
+                  <g class="sensor__ondas">
+                    <path d="M126 127q14-8 28 0"/><path d="M118 116q22-12 44 0"/><path d="M110 105q30-16 60 0"/>
+                  </g>
+                  <g class="sensor__coche" :class="'sensor__coche--' + cochePos">
+                    <path class="sensor__carroceria" d="M44 128v-17q3-12 18-14l26-3 20-24q6-6 15-6h42q10 0 17 8l19 22 22 4q12 3 12 14v16z"/>
+                    <path class="sensor__ventana" d="M115 92l14-17q3-3 8-3h14v20zM158 72h10q6 0 10 5l12 15h-32z"/>
+                    <circle class="sensor__rueda" cx="84" cy="134" r="13"/><circle class="sensor__rueda" cx="200" cy="134" r="13"/>
+                  </g>
+                  <line class="sensor__umbral" x1="30" y1="112" x2="250" y2="112"/>
+                  <text class="sensor__umbral-texto" x="250" y="106" text-anchor="end">{{ L.umbral | replace('{umbral}', umbral_cm | string) }}</text>
+                  <path class="sensor__carcasa" d="M106 150q34-26 68 0z"/>
+                  <circle class="sensor__ojo" cx="131" cy="144" r="3.5"/><circle class="sensor__ojo" cx="149" cy="144" r="3.5"/>
+                  <circle class="sensor__led" cx="140" cy="135" r="2.8"/>
+                </svg>
+                <p class="paso__lectura">
+                  <span class="cifras" x-text="lectura">{{ t.js.sin_eco }}</span>
+                  <span class="chip-estado">
+                    <span class="marca-estado" :class="sensorOcupada ? 'marca-estado--ocupada' : 'marca-estado--libre'"></span>
+                    <span x-text="sensorOcupada ? t.ocupada : t.libre">{{ J.libre }}</span>
+                  </span>
+                </p>
+              </div>
+            </li>
+            <li class="paso paso--servidor">
+              <h3><span class="paso__num cifras">2</span> {{ L.pasos[1].titulo }}</h3>
+              <p>{{ L.pasos[1].texto }}</p>
+              <div class="paso__escena" aria-hidden="true">
+                <div class="consola">
+                  <div class="consola__lineas" x-ref="consola">
+                    <p class="consola__linea"><span class="consola__dir">→</span>2</p>
+                    <p class="consola__linea"><span class="consola__dir">←</span>OCUPADA:0</p>
+                    <p class="consola__linea"><span class="consola__dir">→</span>1</p>
+                    <p class="consola__linea"><span class="consola__dir">←</span>DIST_CM:0</p>
+                  </div>
+                  <p class="consola__envio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>
+                    <span>{{ J.envio_mapas }}</span>
+                  </p>
+                </div>
+              </div>
+            </li>
+            <li class="paso paso--movil">
+              <h3><span class="paso__num cifras">3</span> {{ L.pasos[2].titulo }}</h3>
+              <p>{{ L.pasos[2].texto }}</p>
+              <div class="paso__escena" aria-hidden="true">
+                <div class="movil">
+                  <p class="movil__cabeza"><strong class="movil__cifra" x-digitos="libresMovil">4</strong>
+                    <span x-text="libresMovil === 1 ? t.libres_n[0] : t.libres_n[1]">{{ t.js.libres_n[1] }}</span></p>
+                  <svg class="movil__plano" viewBox="0 0 160 150">
+                    <path class="movil__calle" d="M0 38h160M0 112h160M46 0v150M118 0v150"/>
+                    <circle class="movil__p movil__p--libre" cx="20" cy="38" r="5"/>
+                    <rect class="movil__p movil__p--ocupada" x="78" y="33" width="10" height="10" rx="2.5"/>
+                    <circle class="movil__p movil__p--libre" cx="118" cy="76" r="5"/>
+                    <rect class="movil__p movil__p--ocupada" x="41" y="83" width="10" height="10" rx="2.5"/>
+                    <circle class="movil__p movil__p--libre" cx="140" cy="112" r="5"/>
+                    <rect class="movil__p movil__p--ocupada" x="15" y="107" width="10" height="10" rx="2.5"/>
+                    <g class="movil__objetivo" :class="movilOcupada ? 'movil__objetivo--ocupada' : ''">
+                      <circle class="movil__halo" cx="82" cy="112" r="6"/>
+                      <circle class="movil__libre" cx="82" cy="112" r="6"/>
+                      <rect class="movil__ocupada" x="76" y="106" width="12" height="12" rx="3"/>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <div class="cadena__control">
+            <button class="boton boton--secundario" type="button" @click="alternarCoche()" :aria-disabled="recorriendo ? 'true' : 'false'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h-1a1 1 0 0 1-1-1v-3.5a2 2 0 0 1 .6-1.4L6 9l2-3.4A2 2 0 0 1 9.7 4.6h4.6a2 2 0 0 1 1.7 1L18 9l2.4 2.1a2 2 0 0 1 .6 1.4V16a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M6 9h12"/></svg>
+              <span x-text="cocheAparcado ? t.boton_sacar : t.boton_aparcar">{{ J.boton_aparcar }}</span>
+            </button>
+          </div>
+          <p class="cadena__estado" aria-live="polite" x-text="textoCadena"></p>
+          <p class="nota">{{ L.diagrama_pie }}</p>
+        </div>
+
+        <aside class="pruebalo">
+          <img class="pruebalo__qr" src="/qr/mapa.svg" alt="" width="104" height="104" loading="lazy">
+          <div>
+            <h3>{{ L.pruebalo_titulo }}</h3>
+            <p>{{ L.pruebalo_texto }} <a class="cifras" href="/mapa">{{ url_corta }}</a></p>
+            {% if solo_local %}<p class="nota">{{ t.mapa.qr_local }}</p>{% endif %}
+          </div>
+        </aside>
+      </section>
+
+      {# ---------- 03 · El producto ---------- #}
+      <section class="apartado" id="producto" aria-labelledby="producto-titulo">
+        <div class="apartado__cabeza">
+          <h2 id="producto-titulo"><span class="apartado__num cifras">03</span> {{ L.producto_h2 }}</h2>
+          <p class="apartado__lead">{{ L.producto_lead }}</p>
+        </div>
+        <div class="producto">
+          <figure class="producto__foto">
+            {# Hueco para el render o la foto de la carcasa: un dibujo de la plaza con el bache, mientras tanto #}
+            <svg viewBox="0 0 320 220" aria-hidden="true">
+              <path class="producto__u" d="M104 28v132a20 20 0 0 0 20 20h72a20 20 0 0 0 20-20V28"/>
+              <rect class="producto__carcasa" x="122" y="112" width="76" height="42" rx="21"/>
+              <circle class="producto__ojo" cx="147" cy="133" r="9"/><circle class="producto__ojo" cx="173" cy="133" r="9"/>
+              <circle class="producto__led" cx="160" cy="119" r="3"/>
+            </svg>
+            <figcaption>{{ L.foto_carcasa | pendientes }}</figcaption>
+          </figure>
+          <div class="ficha">
+            <h3>{{ L.ficha_titulo }}</h3>
+            <dl class="ficha__lista">
+              {% for dt, dd in L.ficha %}
+              <div class="ficha__fila"><dt>{{ dt }}</dt><dd>{{ dd | replace('{umbral}', umbral_cm | string) | pendientes }}</dd></div>
+              {% endfor %}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {# ---------- 04 · Frente a cámaras y obras ---------- #}
+      <section class="apartado" id="frente" aria-labelledby="frente-titulo">
+        <div class="apartado__cabeza">
+          <h2 id="frente-titulo"><span class="apartado__num cifras">04</span> {{ L.frente_h2 }}</h2>
+          <p class="apartado__lead">{{ L.frente_lead }}</p>
+        </div>
+        <div class="comparativa">
+          <table class="tabla" role="table" aria-labelledby="tabla-titulo">
+            <caption id="tabla-titulo">{{ L.tabla_caption }}</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader"><span class="solo-lectores">{{ L.tabla_pregunta }}</span></th>
+                {% for c in L.columnas %}
+                <th scope="col" role="columnheader"{% if loop.first %} class="tabla__hueco"{% endif %}>
+                  {% if loop.first %}<img src="/marca/icono_hueco_oscuro.svg" alt="" width="22" height="22">{% endif %}{{ c }}
+                </th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {% for f in L.filas %}
+              <tr role="row">
+                <th scope="row" role="rowheader">{{ f.pregunta }}</th>
+                {% for corto, largo in f.celdas %}
+                <td role="cell"{% if loop.first %} class="tabla__hueco"{% endif %} data-columna="{{ L.columnas[loop.index0] }}">
+                  <strong>{{ corto }}</strong> <span>{{ largo }}</span>
+                </td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="nota">{{ L.tabla_nota }}</p>
+      </section>
+
+      {# ---------- 05 · ODS 11 y 13 ---------- #}
+      <section class="apartado" id="ods" aria-labelledby="ods-titulo">
+        <div class="apartado__cabeza">
+          <h2 id="ods-titulo"><span class="apartado__num cifras">05</span> {{ L.ods_h2 }}</h2>
+          <p class="apartado__lead">{{ L.ods_lead }}</p>
+        </div>
+        <div class="ods">
+          {% for o in L.ods %}
+          <div class="ods__objetivo">
+            <p class="ods__sello"><span>{{ L.ods_prefijo }}</span><span class="cifras">{{ o.num }}</span></p>
+            <h3>{{ o.nombre }}</h3>
+            <p>{{ o.texto }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="formula">
+          <h3>{{ L.formula_titulo }}</h3>
+          <p class="formula__ecuacion">
+            <span class="formula__resultado">{{ L.formula_resultado }}</span>
+            <span class="formula__op">=</span>
+            {% for termino in L.formula_terminos %}
+            <span class="formula__termino"><span class="formula__nombre">{{ termino.nombre }}</span>{{ termino.pendiente | pendientes }}</span>
+            {% if not loop.last %}<span class="formula__op">×</span>{% endif %}
+            {% endfor %}
+          </p>
+          <p class="nota">{{ L.formula_nota }}</p>
+        </div>
+      </section>
+
+      {# ---------- 06 · El equipo ---------- #}
+      <section class="apartado" id="equipo" aria-labelledby="equipo-titulo">
+        <div class="apartado__cabeza">
+          <h2 id="equipo-titulo"><span class="apartado__num cifras">06</span> {{ L.equipo_h2 }}</h2>
+          <p class="apartado__lead">{{ L.equipo_lead }}</p>
+        </div>
+        <ul class="equipo">
+          {% for nombre, iniciales, sin_apellido in equipo %}
+          <li class="miembro">
+            <div class="miembro__foto" aria-hidden="true"><span>{{ iniciales }}</span></div>
+            <div class="miembro__texto">
+              <p class="miembro__nombre">{{ nombre }}{% if sin_apellido %} {{ L.equipo_apellido | pendientes }}{% endif %}</p>
+              <p class="miembro__rol">{{ L.equipo_rol | pendientes }} {{ L.equipo_foto | pendientes }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="nota">{{ L.equipo_pie }}</p>
+      </section>
+
+      {# ---------- 07 · Solicita un piloto (guarda el lead y avisa al panel) ---------- #}
+      <section class="apartado apartado--piloto" id="piloto" aria-labelledby="piloto-titulo">
+        <div class="apartado__cabeza">
+          <h2 id="piloto-titulo"><span class="apartado__num cifras">07</span> {{ L.piloto_h2 }}</h2>
+          <p class="apartado__lead">{{ L.piloto_lead }}</p>
+        </div>
+        <div class="piloto">
+          <div class="piloto__lado">
+            <p>{{ L.piloto_alcance | pendientes }}</p>
+            <p class="nota">{{ L.privacidad }}</p>
+          </div>
+
+          <div class="piloto__ok" x-ref="ok" tabindex="-1" role="status"
+               {% if resultado_piloto != 'gracias' %}x-show="enviado" x-cloak{% else %}x-show="enviado"{% endif %}>
+            <span class="piloto__bahia" aria-hidden="true"><span class="bahia bahia--libre bahia--recien"></span></span>
+            <h3>{{ L.ok_titulo }}</h3>
+            <p x-show="!textoOk">{{ L.ok_texto }}</p>
+            <p x-show="textoOk" x-text="textoOk" x-cloak></p>
+            <a class="boton boton--fantasma" href="?lang={{ lang }}#piloto" @click.prevent="otraSolicitud()">{{ L.ok_otra }}</a>
+          </div>
+
+          <form class="formulario" method="post" action="/piloto" x-ref="formulario" @submit.prevent="enviar()"
+                {% if resultado_piloto == 'gracias' %}style="display: none"{% endif %} x-show="!enviado">
+            <input type="hidden" name="idioma" value="{{ lang }}">
+            <p class="formulario__nota">{{ L.obligatorios_nota }}</p>
+            {% if resultado_piloto == 'error' %}<p class="formulario__aviso" role="alert">{{ L.error_formulario }}</p>{% endif %}
+            <p class="formulario__aviso" role="alert" x-show="errorGeneral" x-text="errorGeneral" x-cloak></p>
+            <div class="formulario__rejilla">
+              {{ campo("ayuntamiento", obligatorio=true, auto="organization", ancho=true) }}
+              {{ campo("nombre", obligatorio=true, auto="name") }}
+              {{ campo("cargo", auto="organization-title") }}
+              {{ campo("email", tipo="email", obligatorio=true, auto="email", maximo=200, extra='spellcheck="false" inputmode="email"') }}
+              {{ campo("telefono", tipo="tel", auto="tel", maximo=40) }}
+              {{ campo("plazas_estimadas", maximo=9, ancho=true, ayuda=L.ayuda_plazas, extra='inputmode="numeric"') }}
+              {{ campo("mensaje", tipo="textarea", maximo=2000, ancho=true) }}
+            </div>
+            {# Trampa para robots: una persona no lo ve ni lo rellena #}
+            <div class="formulario__trampa" aria-hidden="true">
+              <label for="f-web">Web</label>
+              <input id="f-web" name="web" type="text" tabindex="-1" autocomplete="off" x-model="f.web">
+            </div>
+            <div class="campo campo--ancho" :class="errores.acepto ? 'campo--error' : ''">
+              <label class="casilla">
+                <input type="checkbox" name="acepto" value="1" required x-model="f.acepto"
+                       :aria-invalid="errores.acepto ? 'true' : null" aria-describedby="e-acepto" @change="limpiarError('acepto')">
+                <span class="casilla__marca" aria-hidden="true"></span>
+                <span>{{ L.acepto }}<span class="campo__obligatorio" aria-hidden="true"> *</span></span>
+              </label>
+              <p class="campo__error" id="e-acepto" x-text="errores.acepto ? t.errores[errores.acepto] : ''"></p>
+            </div>
+            <div class="formulario__enviar">
+              <button class="boton boton--claro boton--alto" type="submit" :aria-busy="enviando ? 'true' : 'false'" :disabled="enviando">
+                <span x-text="enviando ? t.enviando : t.enviar">{{ L.enviar }}</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="pie">
+  <div class="pie__dentro">
+    <div class="pie__marca">
+      <img src="/marca/marca_hueco_oscuro.svg" alt="HUECO" width="116" height="26">
+      <p class="pie__eslogan">{{ L.pie_eslogan }}</p>
+    </div>
+    <nav class="pie__enlaces" aria-label="HUECO">
+      <a href="/mapa">{{ L.nav_mapa }}</a>
+      <a href="#piloto">{{ L.nav_piloto }}</a>
+    </nav>
+    <p class="pie__creditos">{{ L.pie_proyecto }} ·
+      <a href="https://www.pexels.com/photo/aerial-night-view-of-urban-parking-lot-29206202/" rel="noopener">{{ L.pie_foto }}</a></p>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="config-landing">{{ config_js | tojson }}</script>
+<script src="/static/js/tiempo-real.js" defer></script>
+<script src="/static/js/comun.js" defer></script>
+<script src="/static/js/landing.js" defer></script>
+<script src="/static/vendor/alpine/alpine.min.js" defer></script>
+{% endblock %}

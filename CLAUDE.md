@@ -68,11 +68,21 @@ cuenta: solo contesta cuando le preguntas.
   `servicio.py` (puente hilo → bucle asyncio) y `diagnostico.py` (`run.py placa`).
 - `PLACA_MODO`: `auto` (real si está, si no virtual), `real`, `virtual` (tests: nunca toca puertos).
   Origen de los eventos de HUE-000: `arduino` (handshake OK) o `virtual`.
-- Frontend: `app/templates/base.html` (común), `mapa.html`, `admin.html` y `admin_entrar.html`;
-  `app/static/css/hueco.css` (tokens y componentes comunes: **seguir `DESIGN.md`** en admin, landing
-  y pitch), `plano.css` (el plano de Leaflet, común), `mapa.css` y `admin.css`;
+- Frontend: `app/templates/base.html` (común), `landing.html`, `mapa.html`, `admin.html` y
+  `admin_entrar.html`; `app/static/css/hueco.css` (tokens y componentes comunes, también botones,
+  campos `.campo` y controles `.segmentos`: **seguir `DESIGN.md`** en admin, landing y pitch),
+  `plano.css` (el plano de Leaflet, común), `landing.css`, `mapa.css` y `admin.css`;
   `app/static/js/tiempo-real.js` (WebSocket con reconexión), `comun.js` (cifras que ruedan,
-  marcadores y plano, comunes), `mapa.js` (componente Alpine `mapa`) y `admin.js` (componente `admin`).
+  marcadores y plano, comunes), `landing.js` (componente `landing`), `mapa.js` (componente `mapa`)
+  y `admin.js` (componente `admin`).
+- Landing (`/`, `rutas/publico.py`): expediente con portada, índice y 7 apartados. El formulario hace
+  `POST /piloto` (JSON con JS → 201/422/429/403; sin JS → 303 a `/?piloto=gracias|error#piloto`).
+  Pasa por `leads.validar_solicitud` (las mismas reglas que `landing.js`), la trampa para robots
+  (campo oculto `web`) y `app.state.freno_piloto` (`leads.FrenoEnvios`: 10 cada 10 min por IP, 100 por
+  hora; solo cuentan los aceptados). Avisa al panel con `leads` y `lead_nuevo`. Las plazas de la foto
+  (`PLAZAS_FOTO`, en % de la foto) son de ejemplo; la foto y su procedencia están en `app/static/img/`.
+- `app/plantillas.py`: filtro Jinja `pendientes` que escapa el texto y envuelve cada `[PENDIENTE: …]` o
+  `[FOTO: …]` en `<mark class="pendiente">` (usarlo en todo texto de i18n que pueda llevarlos).
 - Admin (`/admin`): `sesion.py` (hash scrypt en `.env`, cookie firmada de 12 h, SameSite strict,
   freno de intentos, mismo origen), `rutas/admin.py` (páginas) y `rutas/admin_api.py` (API; las
   rutas que tocan el estado son `async` para correr en el bucle), `alertas.py` (sensores sin señal más
@@ -80,13 +90,14 @@ cuenta: solo contesta cuando le preguntas.
   `leads.py`, `exportar.py` (CSV para Excel: «;», BOM, celdas protegidas), `panel.py` (fotos del
   estado y reset demo) y `tareas.py` (latidos cada 30 s y revisión de alertas cada 10 s).
   Cada pestaña del panel cambia la «lente» del plano (DESIGN.md, *The Lens Rule*).
-- `app/i18n.py`: textos ES/EN (`comun`, `mapa`, `js`; los dos idiomas con las mismas claves, hay test).
+- `app/i18n.py`: textos ES/EN (`comun`, `mapa`, `js`, `landing`, `landing_js`). Un test compara la
+  forma entera de los dos idiomas: claves, listas, huecos `{x}` y marcas `[PENDIENTE: …]`.
   Idioma: `?lang=` → cookie `hueco_idioma` → `Accept-Language` → español.
 - Marca en `assets/brand/` (servida en `/marca`): PNG originales del equipo (no tocar: llevan
   credenciales de contenido C2PA) y redibujo en SVG. QR del mapa en `/qr/mapa.svg` (segno):
   `URL_PUBLICA` → host de la visita si no es local → `URL_LAN` (la pone `run.py --lan`) → local.
-- `PRODUCT.md` (usuarios, principios) y `DESIGN.md` + `.impeccable/` (sistema visual, brief del mapa,
-  capturas de revisión): los usa la skill de diseño *impeccable*.
+- `PRODUCT.md` (usuarios, principios) y `DESIGN.md` + `.impeccable/` (sistema visual, briefs del mapa,
+  del panel y de la landing, capturas de revisión sin versionar): los usa la skill de diseño *impeccable*.
 - `app/simulador.py`: plazas simuladas (demanda por hora, velocidad, hora punta) e historial
   sintético de 14 días (eventos con origen `historico`).
 - `data/russafa.json`: plazas sobre calles reales, generadas con `scripts/generar_plazas.py` a
@@ -130,6 +141,13 @@ cuenta: solo contesta cuando le preguntas.
   transiciones CSS se congelan a medias (capturas engañosas). Enseñar el panel antes de capturar.
 - Tests de la conexión sin hardware: `PlacaVirtual` haciéndose pasar por un puerto USB y, en
   Mac/Linux, un pseudoterminal (`os.openpty`) con un Arduino de mentira (pyserial de verdad).
+- Navegar de `/` a `/#algo` no recarga la página (solo salta al ancla): para ver un CSS o JS
+  cambiado, recargar de verdad.
+- SVG con `pathLength="100"`: `stroke-dasharray` también se mide en esa escala (un «26 30» son
+  dos trazos). Para trazos finos, quitar `pathLength`; para dibujar una línea, `dasharray 100` y
+  `dashoffset` de 100 a 0.
+- En la landing, el foco tras un `x-show` va con `despues()` (como en el mapa): con `$nextTick` el
+  elemento aún está oculto y el foco se pierde.
 
 ## Estado
 - [x] Repo, `CLAUDE.md` y sketch
@@ -137,9 +155,15 @@ cuenta: solo contesta cuando le preguntas.
 - [x] Fase 2: conexión serie real + tests del parser
 - [x] Fase 3: marca + mapa público «Encuentra hueco»
 - [x] Fase 4: admin (login, resumen, plazas, Arduino en directo, simulador, alertas, leads, CSV)
-- [ ] Fase 5: landing
+- [x] Fase 5: landing (expediente, formulario de piloto → leads, ES/EN)
 - [ ] Fase 6: modo pitch y pulido
 
 ## Pendiente de Dani
-Marcados en la web como `[PENDIENTE: …]`: precio por plaza, foto/render de la carcasa, fotos y
-roles del equipo, cifras del problema con su fuente y supuestos de los KPIs estimados.
+Marcados en la web como `[PENDIENTE: …]` o `[FOTO: …]` (textos en `app/i18n.py`):
+- Precio por plaza, y alcance, duración y precio del piloto.
+- Foto o render de la carcasa.
+- Fotos, roles y apellido de Dani en el equipo.
+- Cifras del problema con su fuente.
+- Valores de la fórmula del CO₂ y supuestos de los KPIs estimados.
+- Conexión del producto final.
+- Fotógrafo de la foto de Pexels (`app/static/img/LEEME.md`).

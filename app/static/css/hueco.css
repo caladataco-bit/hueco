@@ -138,6 +138,13 @@ a:hover { text-decoration-color: currentColor; }
 .boton[disabled], .boton[aria-busy="true"] { cursor: progress; filter: saturate(.6) brightness(.85); }
 .boton--ancho { width: 100%; }
 
+/* Acción principal donde no lleva a una plaza libre (panel, landing): blanco roto, nunca verde */
+.boton--claro { background: var(--blanco); color: var(--marino); }
+.boton--claro:hover { filter: brightness(1.06); }
+.boton--alto { --alto: 52px; }
+.boton--bajo { --alto: 40px; padding: 0 var(--e-4); border-radius: 12px; font-size: 14px; }
+.boton--bajo svg { width: 16px; height: 16px; }
+
 .boton-icono {
   display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none;
   border: 1px solid var(--borde); border-radius: 12px; background: var(--sup-2); color: var(--texto-2);
@@ -145,6 +152,43 @@ a:hover { text-decoration-color: currentColor; }
 }
 .boton-icono:hover { background: var(--sup-3); color: var(--texto); }
 .boton-icono svg { width: 18px; height: 18px; }
+
+/* ---------- Campos de formulario (tema de la marca) ---------- */
+.campo { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.campo__rotulo { padding: 0; font: 600 13px/1.3 var(--f-texto); color: var(--texto-2); }
+.campo__rotulo small { font-weight: 400; color: var(--texto-3); font-size: 12.5px; }
+.campo__control {
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--borde-fuerte); border-radius: 12px;
+  background: var(--fondo-hondo); color: var(--texto); font: 400 15px/1.3 var(--f-texto);
+  transition: border-color var(--t-rapido) ease, background-color var(--t-rapido) ease;
+}
+.campo__control:hover { border-color: rgb(246 247 244 / .3); }
+.campo__control:focus-visible { outline: 2px solid var(--blanco); outline-offset: 1px; border-color: transparent; }
+.campo__control::placeholder { color: var(--texto-3); opacity: 1; }
+.campo__control[aria-invalid="true"] { border-color: var(--blanco); }
+textarea.campo__control { min-height: 72px; resize: vertical; line-height: 1.45; }
+select.campo__control {
+  appearance: none; padding-right: 36px; cursor: pointer;
+  background: var(--fondo-hondo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23AEB7C6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center / 18px;
+}
+select.campo__control option { background: var(--sup-2); color: var(--texto); }
+input.campo__control.cifras { font-family: var(--f-cifras); font-size: 14.5px; }
+.campo--compacto .campo__control { min-height: 40px; padding-top: 8px; padding-bottom: 8px; font-size: 14px; }
+
+/* Grupo de opciones (radio o botones con aria-pressed) */
+.segmentos { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--borde); border-radius: 12px; background: var(--fondo-hondo); }
+.segmentos--ancho { display: flex; width: 100%; }
+.segmentos--ancho > * { flex: 1 1 0; min-width: 0; }
+.segmentos label { position: relative; display: flex; }
+.segmentos input { position: absolute; opacity: 0; pointer-events: none; }
+.segmentos label span, .segmento {
+  display: grid; place-items: center; width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: 9px;
+  background: none; color: var(--texto-3); font: 600 13px/1.2 var(--f-texto); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--t-rapido) ease, color var(--t-rapido) ease;
+}
+.segmentos label span:hover, .segmento:hover { color: var(--texto); }
+.segmentos input:checked + span, .segmento[aria-pressed="true"] { background: var(--sup-3); color: var(--texto); }
+.segmentos input:focus-visible + span { outline: 2px solid var(--blanco); outline-offset: 1px; }
 
 /* ---------- Píldora de estado (conexión, placa) ---------- */
 .pildora {

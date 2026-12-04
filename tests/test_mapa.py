@@ -77,9 +77,21 @@ def test_idioma_elegido(cabeceras, query, esperado):
     assert idioma(peticion(f"http://localhost:8000/mapa?{query}", cabeceras)) == esperado
 
 
+def forma(valor):
+    """La estructura de unos textos sin el texto en sí: claves, listas, huecos {x} y marcas [PENDIENTE: …]."""
+    if isinstance(valor, dict):
+        return {clave: forma(v) for clave, v in valor.items()}
+    if isinstance(valor, (list, tuple)):
+        return [forma(v) for v in valor]
+    if isinstance(valor, str):
+        return sorted(re.findall(r"\{(\w+)\}", valor)), len(re.findall(r"\[(?:PENDIENTE|FOTO): ", valor))
+    return type(valor).__name__
+
+
 def test_textos_completos_en_los_dos_idiomas():
-    for seccion in TEXTOS["es"]:
-        assert set(TEXTOS["es"][seccion]) == set(TEXTOS["en"][seccion]), seccion
+    # Mismas claves en todos los niveles, listas igual de largas, los mismos huecos ({umbral}, {nombre}…)
+    # y las mismas marcas de lo que falta: así ninguna frase se queda a medias en inglés para el pitch
+    assert forma(TEXTOS["es"]) == forma(TEXTOS["en"])
 
 
 def test_enlace_publico_por_orden_de_preferencia():

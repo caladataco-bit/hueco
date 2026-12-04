@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block titulo %}HUECO{% endblock %}</title>
-  {% if t is defined %}<meta name="description" content="{{ t.comun.descripcion }}">{% endif %}
+  {% block descripcion %}{% if t is defined %}<meta name="description" content="{{ t.comun.descripcion }}">{% endif %}{% endblock %}
   <meta name="theme-color" content="#0F1B2D">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
