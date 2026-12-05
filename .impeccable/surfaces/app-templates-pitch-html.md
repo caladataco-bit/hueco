@@ -10,10 +10,10 @@ related_targets: ["app/static/css/pitch.css","app/static/js/pitch.js","app/kpis.
 - Scope: ruta `/admin/pitch` (plantilla `app/templates/pitch.html`), solo con la sesión del admin; se abre desde la barra del panel. Visitor mode: **Experience** (lo que se enseña es el sistema funcionando; la interfaz se retira). ES/EN con `?lang=`; el día 14 va en inglés.
 - Audience and job: jurado y público del IoT Challenge (14 dic 2026) mirando el proyector desde el fondo de la sala; Dani lo maneja desde el portátil con el teclado mientras pone la mano sobre el sensor. Tienen que ver Russafa en directo, creerse que la plaza física es real y que lo estimado está explicado, y abrir el mapa en su móvil.
 - Action: ninguna acción principal en pantalla. Teclas (con un dock oculto que hace lo mismo con el ratón): pantalla completa, fórmulas a la vista, QR grande, zoom automático sí/no, foco fijo en HUE-000, reiniciar la cuenta, idioma.
-- Content and proof: las 48 plazas por WebSocket (47 simuladas + HUE-000), la placa (EN DIRECTO solo con el handshake), la distancia de HUE-000 como dato, aparcamientos contados desde que empieza la demo, supuestos de `app/kpis.py` (vacíos = `[PENDIENTE: …]`), QR de `/qr/mapa.svg`; el QR grande va sobre el plano en vivo, sin foto (Dani: fotos solo si hacen falta).
+- Content and proof: las 48 plazas por WebSocket (47 simuladas + HUE-000), la placa (EN DIRECTO solo con el handshake), la distancia de HUE-000 como dato, aparcamientos contados desde que empieza la demo, supuestos de `app/kpis.py` (con su fuente; vacíos = `[PENDIENTE: …]`), QR de `/qr/mapa.svg`; el QR grande va sobre el plano en vivo, sin foto (Dani: fotos solo si hacen falta).
 - Constraints: sistema de DESIGN.md sin colores nuevos; nada simulado sin su etiqueta; ninguna cifra estimada sin su fórmula; la web no recalcula la ocupación; AA a distancia (letra mínima 18 px en 1920); teclado; `prefers-reduced-motion` sin vuelos ni escalados; sin CDN.
 - Memorable moment: Dani tapa el sensor y, sin tocar nada, la cámara vuela a Carrer de Cadis y la plaza real ocupa media pantalla: OCUPADA, 12 cm, por debajo de la raya amarilla de 40 cm.
-- Open: supuestos de los KPIs con su fuente (minutos y km por vuelta, g de CO₂ por km); URL pública del día 14 para el QR.
+- Open: URL pública del día 14 para el QR. (Los supuestos de los KPIs se rellenaron el 5 dic con su fuente.)
 
 ## Direction contract
 
@@ -63,9 +63,11 @@ Accesibilidad:
 Rásteres: ninguno nuevo. Las fotos de Pexels que se procesaron para el QR grande se retiraron antes de publicar (no hacían falta). La procedencia de la foto de la landing ya incluye a su autor, Djimmer Koster.
 
 Veredicto: se publica como fase 6. Sin probar con la placa física (el miércoles 9).
-Queda `[PENDIENTE: …]` hasta que el equipo rellene `app/kpis.py` con su fuente:
-- minutos por vuelta;
-- km por vuelta;
-- g de CO₂ por km.
+Supuestos de los KPIs, rellenos el 5 dic con su fuente comprobada en el original (detalle en `app/kpis.py`):
+- minutos por vuelta: 3,57 min (media europea, hEART 2025);
+- km por vuelta: 0,8 km (Shoup, ACCESS 2007);
+- g de CO₂ por km: 157 g/km (MITECO, turismo diésel 2025).
 
-Y la URL pública del día 14 (`URL_PUBLICA` o `run.py --lan`).
+Comprobado a 1440×900 con F: las dos fórmulas con sus cifras y sus fuentes caben sin taparse.
+
+Queda la URL pública del día 14 (`URL_PUBLICA` o `run.py --lan`).

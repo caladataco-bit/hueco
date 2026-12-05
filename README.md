@@ -274,9 +274,17 @@ hasta ella. Todo se maneja con el teclado:
 Al mover el ratón salen los mismos controles abajo; a los 3 s se esconden, con el cursor.
 
 **Cifras honestas.** Los minutos y el CO₂ son **estimaciones**: salen de los aparcamientos de la
-demo desde que empieza la cuenta y de tres supuestos (minutos por vuelta, km por vuelta y gramos de
-CO₂ por km). Los supuestos se escriben en [`app/kpis.py`](app/kpis.py), **cada uno con su fuente**.
-Mientras estén vacíos, el tablero no da cifra: dice «Falta un supuesto» y la fórmula enseña
+demo desde que empieza la cuenta y de tres supuestos, **cada uno con su fuente**. Están en
+[`app/kpis.py`](app/kpis.py), con el detalle de dónde sale cada número, y se eligieron a la baja:
+
+| Supuesto | Valor | De dónde sale |
+|---|---|---|
+| Minutos por vuelta | 3,57 min | Media europea: 26 observaciones de 6 estudios en Zúrich, Lyon y Turnhout (tabla 2). Kehlbacher et al. (DLR y TU Berlin), [*Estimating Parking Search Times for Transport Modelling in Europe*](https://transp-or.epfl.ch/heart/2025/abstracts/hEART_2025_shortpaper_64.pdf), hEART 2025 |
+| Km por vuelta | 0,8 km | Media milla por búsqueda en 240 búsquedas en Westwood Village, Los Ángeles (3,3 min de media). Shoup, [*Cruising for Parking*](https://escholarship.org/uc/item/6sn7s1x2), ACCESS n.º 30, 2007 |
+| g de CO₂ por km | 157 g/km | Turismo diésel, año 2025: el más bajo (gasolina: 182). Es la media del parque: buscando sitio a poca velocidad se emite más. MITECO, [*Factores de emisión 2007-2025*](https://www.miteco.gob.es/es/cambio-climatico/temas/registro-huella.html), versión 6 (mayo de 2026) |
+
+La fórmula y la fuente de cada supuesto se ven al pasar por la cifra o con **F**. Si se vacía uno
+(`Supuesto(None)`), el tablero no da cifra: dice «Falta un supuesto» y la fórmula enseña
 `[PENDIENTE: …]`. La fórmula del CO₂ de la landing usa los mismos.
 
 ### Abrirlo en los móviles (QR)

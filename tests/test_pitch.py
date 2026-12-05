@@ -31,8 +31,16 @@ def admin(entorno, monkeypatch):
 
 
 @pytest.fixture()
+def sin_supuestos(monkeypatch):
+    """Los tres supuestos vacíos, como cuando aún no hay fuente para ninguno."""
+    monkeypatch.setattr(kpis, "SUPUESTOS", {
+        clave: kpis.Supuesto(None) for clave in ("minutos_vuelta", "km_vuelta", "g_co2_km")
+    })
+
+
+@pytest.fixture()
 def supuestos_de_prueba(monkeypatch):
-    """Supuestos con valor y fuente (los de verdad los pone el equipo en app/kpis.py)."""
+    """Supuestos con valor y fuente inventados para el test (los de verdad están en app/kpis.py)."""
     monkeypatch.setattr(kpis, "SUPUESTOS", {
         "minutos_vuelta": kpis.Supuesto(5, "Estudio de prueba A, 2026"),
         "km_vuelta": kpis.Supuesto(1.5, "Estudio de prueba B, 2026"),
@@ -68,7 +76,7 @@ def test_pitch_en_los_dos_idiomas(admin, lang):
     assert datos["t"]["mano_real"] == TEXTOS[lang]["pitch_js"]["mano_real"]
 
 
-def test_sin_supuestos_no_hay_cifras_inventadas(admin):
+def test_sin_supuestos_no_hay_cifras_inventadas(admin, sin_supuestos):
     html = admin.get("/admin/pitch?lang=es").text
     # Ni minutos ni CO₂: «Falta un supuesto» y la fórmula enseña lo que falta, bien marcado
     assert 'x-digitos="textoMinutos"' not in html and 'x-digitos="textoCo2"' not in html
@@ -86,6 +94,22 @@ def test_con_supuestos_salen_las_cifras_y_sus_fuentes(admin, supuestos_de_prueba
     for fuente in ("Estudio de prueba A, 2026", "Estudio de prueba B, 2026", "Estudio de prueba C, 2026"):
         assert fuente in html
     assert config_js(html)["supuestos"]["km_vuelta"] == {"valor": 1.5, "fuente": "Estudio de prueba B, 2026"}
+
+
+def test_los_supuestos_de_verdad_llevan_su_fuente(admin):
+    """Los que enseña la web: cada uno con valor y con fuente, y la fuente se ve en el pitch y en la landing."""
+    from markupsafe import escape
+
+    for clave in ("minutos_vuelta", "km_vuelta", "g_co2_km"):
+        s = kpis.SUPUESTOS[clave]
+        assert s.valor is not None and s.valor > 0 and s.fuente.strip(), clave
+    pitch = admin.get("/admin/pitch?lang=en").text
+    assert "[PENDIENTE: " not in pitch and TEXTOS["en"]["pitch"]["falta"] not in pitch
+    for s in kpis.SUPUESTOS.values():
+        assert str(escape(s.fuente)) in pitch
+    landing = admin.get("/?lang=es").text
+    for clave in ("km_vuelta", "g_co2_km"):   # la landing solo enseña la fórmula del CO₂
+        assert str(escape(kpis.SUPUESTOS[clave].fuente)) in landing
 
 
 def test_estimar():

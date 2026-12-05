@@ -88,7 +88,8 @@ cuenta: solo contesta cuando le preguntas.
 - Modo pitch (`/admin/pitch`, solo con sesión; el panel lo abre con `?lang=en`): raíl con el tablero
   (libres, minutos y CO₂ estimados), la plaza física y el QR; plano a sangre. Al cambiar HUE-000 sale
   la ficha grande y el plano vuela (8 s y se recoge; R la fija). Teclas F, Q, Z, R, 0, P, L, M y ?.
-  `app/kpis.py`: supuestos con fuente (`None` = `[PENDIENTE: …]`, nunca una cifra inventada) y la
+  `app/kpis.py`: supuestos con fuente (3,57 min, 0,8 km y 157 g de CO₂/km, comprobados en los
+  originales; `None` = `[PENDIENTE: …]`, nunca una cifra inventada) y la
   cuenta de aparcamientos de la demo (eventos `ocupada` que no son `historico`, desde `desde`);
   los usan el pitch (`GET /admin/api/pitch?desde=`) y la fórmula del CO₂ de la landing.
   Mano virtual para ensayar sin placa: `POST /admin/api/placa/virtual` (`distancia_cm` o `null` =
@@ -179,8 +180,8 @@ Marcados en la web como `[PENDIENTE: …]` o `[FOTO: …]` (textos en `app/i18n.
 - Foto o render de la carcasa.
 - Fotos, roles y apellido de Dani en el equipo.
 - Cifras del problema con su fuente.
-- Supuestos de los KPIs estimados, cada uno con su fuente, en `app/kpis.py` (minutos por vuelta, km por
-  vuelta y g de CO₂ por km): los usan el modo pitch y la fórmula del CO₂ de la landing.
+- Revisar los supuestos de los KPIs (ya con valor y fuente: `app/kpis.py` y README, «Cifras
+  honestas») y saber defenderlos en el pitch; cambiarlos ahí si el equipo prefiere otros.
 - Probar el modo pitch con la placa física (README, apartado 3.7) y la URL pública del día 14.
 - Conexión del producto final.
 - Comprobar en Pexels que el fotógrafo se escribe «Djimmer Koster» (sale del nombre del archivo descargado).

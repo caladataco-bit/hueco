@@ -59,7 +59,8 @@ Respuesta de Dani (vinculante, literal):
 - Logo e icono originales: `assets/brand/icono_hueco.png`, `assets/brand/logo_hueco_claro.png`.
 - Prototipo físico y sketch: `arduino/hueco/hueco.ino` (entrega de clase, no se modifica).
 - Renders de la carcasa en el ordenador de Dani (fuera del repo); en la web van huecos `[FOTO: …]`.
-- No hay todavía: precio por plaza, fotos y roles del equipo, cifras del problema con fuente, supuestos de los KPIs. Van como `[PENDIENTE: …]`; nunca se inventan.
+- No hay todavía: precio por plaza, fotos y roles del equipo, cifras del problema con fuente. Van como `[PENDIENTE: …]`; nunca se inventan.
+- Los supuestos de los KPIs estimados (minutos y km por vuelta, g de CO₂ por km) ya llevan su fuente, comprobada en el original (`app/kpis.py`).
 
 ## Product Principles
 
