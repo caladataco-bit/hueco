@@ -25,7 +25,9 @@ Presentación final: **14 de diciembre de 2026** (el pitch es en inglés).
    etiquetada como «VIRTUAL» / «simulado».
 5. Datos honestos: lo simulado se marca como simulado; los KPIs estimados enseñan su fórmula; la
    plaza física solo dice «EN DIRECTO» con el handshake OK. No inventar cifras de mercado:
-   usar `[PENDIENTE: …]`.
+   usar `[PENDIENTE: …]`. Las cifras del problema de la landing son una estimación propia del equipo
+   (150.000 vehículos al día) y la página lo dice; sus km y g de CO₂ por km son los de `app/kpis.py`
+   (si cambian, `tests/test_landing.py` avisa).
 6. Secretos solo en `.env` (contraseña del admin hasheada con scrypt). Nunca en el código ni en git.
 7. Código limpio, comentarios en español, sin dependencias innecesarias. Librerías JS y fuentes
    copiadas en `app/static/vendor/` (sin CDN: tiene que funcionar el día de la presentación).
@@ -91,7 +93,7 @@ cuenta: solo contesta cuando le preguntas.
   `app/kpis.py`: supuestos con fuente (3,57 min, 0,8 km y 157 g de CO₂/km, comprobados en los
   originales; `None` = `[PENDIENTE: …]`, nunca una cifra inventada) y la
   cuenta de aparcamientos de la demo (eventos `ocupada` que no son `historico`, desde `desde`);
-  los usan el pitch (`GET /admin/api/pitch?desde=`) y la fórmula del CO₂ de la landing.
+  los usan el pitch (`GET /admin/api/pitch?desde=`) y la fórmula del CO₂ de la landing (las cifras del problema usan los mismos km y g/km).
   Mano virtual para ensayar sin placa: `POST /admin/api/placa/virtual` (`distancia_cm` o `null` =
   coches automáticos; 409 con el Arduino de verdad), en la pestaña Arduino y con la tecla M.
 - Admin (`/admin`): `sesion.py` (hash scrypt en `.env`, cookie firmada de 12 h, SameSite strict,
@@ -176,12 +178,15 @@ cuenta: solo contesta cuando le preguntas.
 
 ## Pendiente de Dani
 Marcados en la web como `[PENDIENTE: …]` o `[FOTO: …]` (textos en `app/i18n.py`):
-- Precio por plaza, y alcance, duración y precio del piloto.
 - Foto o render de la carcasa.
-- Fotos, roles y apellido de Dani en el equipo.
-- Cifras del problema con su fuente.
+- Fotos y roles del equipo.
+- Saber explicar en el pitch de dónde sale la estimación de 150.000 vehículos al día.
 - Revisar los supuestos de los KPIs (ya con valor y fuente: `app/kpis.py` y README, «Cifras
   honestas») y saber defenderlos en el pitch; cambiarlos ahí si el equipo prefiere otros.
 - Probar el modo pitch con la placa física (README, apartado 3.7) y la URL pública del día 14.
-- Conexión del producto final.
 - Comprobar en Pexels que el fotógrafo se escribe «Djimmer Koster» (sale del nombre del archivo descargado).
+
+Decidido por el equipo el 9-dic-2026 (en `app/i18n.py`, español e inglés): precio (150 € por plaza y
+3 € al mes), piloto tipo (50 plazas, 12 meses, 9.300 € sin IVA, contrato menor), NB-IoT en el
+producto final, «Dani Talayero» y las cifras del problema (≈ 0,8 km por búsqueda y ≈ 19 t de CO₂
+al día).

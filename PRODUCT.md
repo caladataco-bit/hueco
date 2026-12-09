@@ -59,7 +59,8 @@ Respuesta de Dani (vinculante, literal):
 - Logo e icono originales: `assets/brand/icono_hueco.png`, `assets/brand/logo_hueco_claro.png`.
 - Prototipo físico y sketch: `arduino/hueco/hueco.ino` (entrega de clase, no se modifica).
 - Renders de la carcasa en el ordenador de Dani (fuera del repo); en la web van huecos `[FOTO: …]`.
-- No hay todavía: precio por plaza, fotos y roles del equipo, cifras del problema con fuente. Van como `[PENDIENTE: …]`; nunca se inventan.
+- No hay todavía: fotos y roles del equipo. Van como `[PENDIENTE: …]`; nunca se inventan.
+- Decidido por el equipo (9-dic-2026): precio (150 € por plaza más 3 € al mes), piloto tipo (50 plazas, 12 meses, 9.300 € sin IVA) y NB-IoT en el producto final. Las cifras del problema son una estimación propia del equipo (150.000 vehículos al día en València), marcada como tal en la página, con los km y el CO₂ por km de los KPIs.
 - Los supuestos de los KPIs estimados (minutos y km por vuelta, g de CO₂ por km) ya llevan su fuente, comprobada en el original (`app/kpis.py`).
 
 ## Product Principles

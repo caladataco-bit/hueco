@@ -57,9 +57,8 @@ PLAZAS_FOTO = [
 ]
 DESTINO_FOTO = (63.7, 25.5)   # la libre más cercana al coche que da vueltas
 
-# El equipo (los nombres no se traducen; apellido, fotos y roles están pendientes en i18n)
-EQUIPO = [("Dani", "D", True), ("Pablo Jordán", "PJ", False), ("Nicolás Broseta", "NB", False),
-          ("Antonio Sánchez", "AS", False)]
+# El equipo: nombre e iniciales (los nombres no se traducen; fotos y roles están pendientes en i18n)
+EQUIPO = [("Dani Talayero", "DT"), ("Pablo Jordán", "PJ"), ("Nicolás Broseta", "NB"), ("Antonio Sánchez", "AS")]
 
 
 @router.get("/", response_class=HTMLResponse)

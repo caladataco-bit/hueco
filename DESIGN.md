@@ -394,7 +394,7 @@ Las piezas de `/`, de arriba abajo:
 - **Franja en vivo:** píldora «En vivo», «Russafa ahora» y las plazas libres en **Cifra** verde que rueda, con la nota honesta de lo simulado.
 - **Índice:** cada entrada lleva una bahía, el número en Mono y el nombre. La que se está leyendo se enciende en blanco roto, con un punto dentro de la U; nunca una raya de color al lado.
 - **Apartados:** número en Mono más título, entradilla y contenido; encima de cada cabecera, la U plana.
-- **Foto cenital (01):** «Sin HUECO / Con HUECO» con un control segmentado. Sin HUECO, la vuelta a la manzana a trazos blancos. Con HUECO, aparecen las marcas (punto verde libre, cuadrado rojo ocupada), se dibuja la ruta directa y la etiqueta «Tu plaza» en blanco roto. Se pasa a «Con HUECO» sola una vez, salvo con movimiento reducido. Debajo, las cifras del problema como filas de datos, todas `[PENDIENTE: …]`.
+- **Foto cenital (01):** «Sin HUECO / Con HUECO» con un control segmentado. Sin HUECO, la vuelta a la manzana a trazos blancos. Con HUECO, aparecen las marcas (punto verde libre, cuadrado rojo ocupada), se dibuja la ruta directa y la etiqueta «Tu plaza» en blanco roto. Se pasa a «Con HUECO» sola una vez, salvo con movimiento reducido. Debajo, las cifras del problema como filas de datos, con una nota que dice cuál es estimación propia del equipo y dónde está la fuente del resto.
 - **Cadena (02):** sensor de perfil (raya amarilla del umbral, ondas, LED), consola del servidor con flechas → ← y las respuestas reales del protocolo, y un móvil con el plano. «Aparca un coche» la recorre entera; entre paso y paso viaja una señal blanca.
 - **Ficha técnica (03):** filas `dt`/`dd` separadas por la U plana, junto al hueco para la foto de la carcasa.
 - **Comparativa (04):** tabla de verdad con la columna de HUECO en superficie-1. En el móvil, cada fila pasa a bloque con el nombre de la columna delante.
@@ -411,7 +411,7 @@ La vista para el proyector. Se maneja con el teclado mientras la otra mano está
 - **Controles:** cápsula marino de 16 px abajo, con botones de 40 px y su tecla en un `kbd` Mono. Encendido es superficie-3 con texto blanco roto, nunca verde. Los avisos de tecla son píldoras de superficie-2 justo encima.
 - **QR grande (Q):** sobre el plano en vivo, que sigue moviéndose detrás bajo una capa marino hondo al 88 %. El QR va en blanco a 460 px, con el titular en **Pitch QR** y la dirección en Mono. No lleva foto.
 
-**The Pending-Is-Visible Rule.** Lo que falta (precio, cifras del problema, fotos, roles) se escribe `[PENDIENTE: …]` o `[FOTO: …]`. Se pinta como una marca de borde discontinuo blanco roto al 50 %, esquinas de 6 px y texto blanco roto en Inter 600. Nunca un número de relleno ni un «lorem». Cada ilustración con cifras lleva su nota («cifras de ejemplo»).
+**The Pending-Is-Visible Rule.** Lo que falta (fotos y roles del equipo, la foto de la carcasa) se escribe `[PENDIENTE: …]` o `[FOTO: …]`. Se pinta como una marca de borde discontinuo blanco roto al 50 %, esquinas de 6 px y texto blanco roto en Inter 600. Nunca un número de relleno ni un «lorem». Cada ilustración con cifras lleva su nota («cifras de ejemplo»).
 
 ### Fotos
 Solo fotos cenitales de aparcamientos, desaturadas, con una capa marino al 50 %, que sube al 68 % cuando se pintan marcas encima. Las marcas dibujadas sobre una foto son de ejemplo y el pie lo dice. Cada foto que se publica lleva su procedencia (origen, licencia, recorte y procesado) en `app/static/img/LEEME.md`. Solo se usa una foto cuando hace falta: el modo pitch no lleva ninguna.

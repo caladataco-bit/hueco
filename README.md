@@ -170,7 +170,7 @@ técnico: portada, índice y siete apartados numerados.
   verde (el icono de HUECO). Se repite con el botón de la flecha circular. Debajo, Russafa en directo
   (con su etiqueta de demo si no hay placa).
 - **01 El problema**: foto de un aparcamiento con «Sin HUECO / Con HUECO» y las cifras del problema
-  (pendientes, con su fuente).
+  (estimación propia del equipo, con los km y el CO₂ por km de la fórmula del apartado 05).
 - **02 Cómo funciona**: «Aparca un coche» recorre sensor → servidor → móvil con los mensajes reales
   del protocolo (`2` → `OCUPADA:1`, `1` → `DIST_CM:18`). Es una ilustración: no toca la placa.
 - **03 El producto**: ficha técnica del prototipo y hueco para la foto de la carcasa.
@@ -181,15 +181,18 @@ técnico: portada, índice y siete apartados numerados.
 
 Lo que falta por poner sale marcado en la propia página como `[PENDIENTE: …]` o `[FOTO: …]`. Todo
 está en `app/i18n.py` (español e inglés):
-- Cifras del problema con su fuente: minutos buscando aparcamiento en València, % del tráfico del
-  centro que busca sitio y CO₂ al año.
-- Precio por plaza, y alcance, duración y precio del piloto.
-- Conexión del producto final.
-- Valores de la fórmula del CO₂: vueltas evitadas (se medirán en el piloto), km por vuelta y g de CO₂
-  por km.
-- Equipo: roles, fotos y apellido de Dani.
+- Equipo: roles y fotos.
 - Foto o render de la carcasa.
+- Vueltas evitadas de la fórmula del CO₂: se medirán en el piloto.
 - Nombre del fotógrafo de Pexels.
+
+Decidido por el equipo el 9 de diciembre de 2026 (también en `app/i18n.py`):
+- Cifras del problema: unos 150.000 vehículos al día buscan aparcamiento en València. Es una
+  estimación propia del equipo y la página lo dice. Los km por búsqueda y el CO₂ por km son los de
+  la fórmula (`app/kpis.py`): ≈ 0,8 km y ≈ 19 t de CO₂ al día. Un test comprueba que cuadran.
+- Precio: 150 € por plaza (sensor e instalación) y 3 € al mes por plaza. Gratis para el conductor.
+- Piloto tipo: 50 plazas durante 12 meses, 9.300 € sin IVA el primer año (cabe en un contrato menor).
+- Conexión del producto final: NB-IoT.
 
 **El formulario** guarda la solicitud en la base de datos (`POST /piloto`). Al momento aparece en
 la pestaña **Leads** del panel, con un aviso si el panel está abierto. Funciona también sin

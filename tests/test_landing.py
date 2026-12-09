@@ -58,9 +58,39 @@ def test_lo_que_falta_va_marcado(cliente):
     html = cliente.get("/").text
     marcas = re.findall(r'<mark class="pendiente">\[(?:PENDIENTE|FOTO): [^\]]+\]</mark>', html)
     assert len(marcas) >= 10
-    assert '<mark class="pendiente">[PENDIENTE: precio por plaza]</mark>' in html
+    assert '<mark class="pendiente">[PENDIENTE: rol]</mark>' in html
     # Ningún [PENDIENTE: …] o [FOTO: …] se queda sin su marca
     assert len(re.findall(r"\[(?:PENDIENTE|FOTO): ", html)) == len(marcas)
+
+
+VEHICULOS_DIA = 150_000   # estimación propia del equipo: la primera cifra del problema
+
+
+@pytest.mark.parametrize("lang", ["es", "en"])
+def test_cifras_del_problema_cuadran_con_los_kpis(cliente, lang):
+    """Las cifras del problema usan los mismos km y g de CO₂ por km que la fórmula del CO₂ (app/kpis.py):
+    la página no puede decir dos cosas distintas. Si cambia un supuesto, hay que cambiar estos textos."""
+    from app import kpis
+    from app.plantillas import numero
+
+    km, g = kpis.SUPUESTOS["km_vuelta"].valor, kpis.SUPUESTOS["g_co2_km"].valor
+    toneladas = round(VEHICULOS_DIA * km * g / 1_000_000)   # gramos → toneladas
+    miles, km_txt, g_txt = numero(VEHICULOS_DIA, lang), numero(km, lang), numero(g, lang)
+    vehiculos, recorrido, emisiones = (c["valor"] for c in TEXTOS[lang]["landing"]["cifras"])
+    assert vehiculos.startswith(f"≈ {miles} ")
+    assert recorrido.startswith(f"≈ {km_txt} km ")
+    assert emisiones.startswith(f"≈ {toneladas} t ") and f"({miles} × {km_txt} km × {g_txt} g/km)" in emisiones
+    html = cliente.get(f"/?lang={lang}").text
+    assert vehiculos in html and recorrido in html and emisiones in html
+
+
+def test_precio_piloto_y_equipo(cliente):
+    assert 50 * 150 + 50 * 3 * 12 == 9_300   # piloto tipo: 50 plazas × (150 € + 3 € × 12 meses), sin IVA
+    # Los espacios duros (que «9.300 € sin IVA» no se parta) cuentan como espacios normales
+    es, en = (cliente.get(f"/?lang={lang}").text.replace(" ", " ") for lang in ("es", "en"))
+    assert "150 € por plaza" in es and "9.300 €" in es and "NB-IoT" in es
+    assert "€150 per spot" in en and "€9,300" in en and "NB-IoT" in en
+    assert "Dani Talayero" in es and "Dani Talayero" in en
 
 
 def test_marcar_pendientes_escapa_el_texto():
